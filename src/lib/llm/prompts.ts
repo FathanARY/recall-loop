@@ -33,7 +33,7 @@ export function buildDiagnosticQuizMessages(params: {
 
   const user = [
     params.titleHint ? `Optional title hint: ${params.titleHint}` : "",
-    "Generate a diagnostic quiz with 3-6 core concepts and 5-8 multiple-choice questions strictly based on the material below.",
+    "Generate a diagnostic quiz with 3-5 core concepts and 5-6 concise, high-signal multiple-choice questions strictly based on the material below.",
     "",
     "Required JSON shape:",
     "{",
