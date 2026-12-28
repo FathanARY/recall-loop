@@ -62,12 +62,17 @@ export function verifySignedSessionToken(
 export function attachSessionCookie(
   response: NextResponse,
   sessionId: string,
+  request?: Request,
 ): void {
-  const secureCookie = process.env.NODE_ENV === "production";
+  const isHttpsRequest = request
+    ? request.headers.get("x-forwarded-proto") === "https" ||
+      request.url.startsWith("https://")
+    : process.env.NODE_ENV === "production";
+
   response.cookies.set(SESSION_COOKIE_NAME, signSessionId(sessionId), {
     httpOnly: true,
     sameSite: "lax",
-    secure: secureCookie,
+    secure: isHttpsRequest,
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
