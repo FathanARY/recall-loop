@@ -1,4 +1,4 @@
-import { CheckCircle2, Quote, ShieldAlert } from "lucide-react";
+import { Check, Quote, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CitationBoxProps {
@@ -15,38 +15,38 @@ export function CitationBox({
   return (
     <div
       className={cn(
-        "rounded-lg border border-slate-200 bg-slate-50/90 p-3.5",
+        "paper-ruled rounded-xl border border-[#e5dfd5] p-4",
         className,
       )}
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
-          <Quote className="h-3.5 w-3.5 text-slate-500" />
-          Source Citation
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#57534e] uppercase">
+          <Quote className="h-3 w-3 text-[#6b7280]" />
+          Source Excerpt
         </span>
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-            quoteVerified
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-amber-200 bg-amber-50 text-amber-800",
+            "inline-flex items-center gap-1 font-mono text-[11px] font-medium",
+            quoteVerified ? "text-[#0e9f6e]" : "text-[#b45309]",
           )}
         >
           {quoteVerified ? (
             <>
-              <CheckCircle2 className="h-3 w-3" />
+              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               Verified in notes
             </>
           ) : (
             <>
-              <ShieldAlert className="h-3 w-3" />
+              <ShieldAlert className="h-3.5 w-3.5" />
               Paraphrased
             </>
           )}
         </span>
       </div>
-      <blockquote className="border-l-2 border-indigo-300 pl-3 text-sm leading-6 text-slate-700">
-        &ldquo;{sourceQuote}&rdquo;
+      <blockquote className="text-sm leading-6 text-[#111113]">
+        <span className="rounded-xs bg-[#ffe169]/65 px-0.5 box-decoration-clone">
+          &ldquo;{sourceQuote}&rdquo;
+        </span>
       </blockquote>
     </div>
   );
