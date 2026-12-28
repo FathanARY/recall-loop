@@ -4,16 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
-  BarChart3,
   CheckCircle2,
   Loader2,
   ShieldCheck,
-  XCircle,
 } from "lucide-react";
 import { CitationBox } from "@/components/CitationBox";
 import { SocraticTutorPanel } from "@/components/SocraticTutorPanel";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import type { Confidence } from "@/lib/domain/mastery";
 import { cn } from "@/lib/utils";
 import type {
@@ -44,7 +42,6 @@ export function QuizRunner({
     initialRound.status === "completed",
   );
 
-  // Start on the first unresolved question when resuming an in-progress round
   const [currentIndex, setCurrentIndex] = useState(() => {
     const firstOpen = initialRound.questions.findIndex((q) => !q.resolved);
     return firstOpen >= 0 ? firstOpen : 0;
@@ -297,7 +294,7 @@ export function QuizRunner({
     studySetId,
   ]);
 
-  // Keyboard navigation: 1-4 select options, Enter submits or advances
+  // Keyboard shortcuts: 1-4 select options instantly, Enter submits or advances
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -340,22 +337,6 @@ export function QuizRunner({
     wrongIndicesForCurrent,
   ]);
 
-  if (!currentQuestion) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <p className="text-sm text-slate-600">
-          No questions found in this round.
-        </p>
-        <Link
-          href={`/study/${studySetId}/dashboard`}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline"
-        >
-          Go to dashboard
-        </Link>
-      </div>
-    );
-  }
-
   const progressPercent =
     totalCount > 0 ? Math.round((resolvedCount / totalCount) * 100) : 0;
 
@@ -364,124 +345,134 @@ export function QuizRunner({
       ? `Diagnostic Round ${initialRound.roundNumber}`
       : `Weak-Spot Retest #${initialRound.roundNumber}`;
 
-  return (
-    <div className="space-y-5">
-      {/* Top context & progress bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Home
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
-                initialRound.roundType === "retest"
-                  ? "border-amber-200 bg-amber-50 text-amber-800"
-                  : "border-indigo-200 bg-indigo-50 text-indigo-800",
-              )}
-              data-testid="round-badge"
-            >
-              {roundLabel}
-            </span>
-          </div>
-          <h1 className="mt-1 truncate text-lg font-semibold tracking-tight text-slate-900">
-            {studySetTitle}
-          </h1>
-        </div>
+  const topBarCenter = (
+    <span
+      className="font-mono text-xs font-medium tabular-nums text-[#4b5563]"
+      data-testid="question-progress-label"
+    >
+      Question {currentIndex + 1} of {totalCount}
+    </span>
+  );
 
-        <Link
-          href={`/study/${studySetId}/dashboard`}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
-        >
-          <BarChart3 className="h-3.5 w-3.5" />
-          Mastery Dashboard
-        </Link>
-      </div>
+  const topBarRight = (
+    <>
+      <span
+        className="font-mono text-[11px] font-medium text-[#6b7280]"
+        data-testid="round-badge"
+      >
+        {roundLabel}
+      </span>
+      <Link
+        href={`/study/${studySetId}/dashboard`}
+        className="hidden rounded-full border border-[#e5dfd5] bg-white px-3 py-1 text-xs font-semibold text-[#111113] transition-colors hover:border-[#111113] sm:inline-flex"
+      >
+        Mastery
+      </Link>
+    </>
+  );
 
-      {/* Progress strip + question stepper */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <span
-            className="font-medium text-slate-700"
-            data-testid="question-progress-label"
+  if (!currentQuestion) {
+    return (
+      <WorkspaceShell
+        studySetId={studySetId}
+        studySetTitle={studySetTitle}
+        activeSection="quiz"
+        rightSlot={topBarRight}
+      >
+        <div className="mx-auto max-w-xl px-4 py-16 text-center">
+          <p className="text-sm text-[#4b5563]">
+            No questions found in this round.
+          </p>
+          <Link
+            href={`/study/${studySetId}/dashboard`}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#111113] hover:text-[#ff5a1f]"
           >
-            Question {currentIndex + 1} of {totalCount}
-          </span>
-          <span className="font-mono tabular-nums text-slate-500">
-            {resolvedCount}/{totalCount} resolved ({progressPercent}%)
-          </span>
+            Go to mastery dashboard
+          </Link>
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-indigo-600 transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {questions.map((q, idx) => {
-            const active = idx === currentIndex;
-            const solvedClean =
-              q.resolved && q.attempts.some((a) => a.isCorrect);
-            const revealed = q.resolved && !solvedClean;
-            const hasWrong =
-              !q.resolved &&
-              q.attempts.some((a) => !a.isCorrect && !a.revealed);
-            return (
-              <button
-                key={q.id}
-                type="button"
-                onClick={() => goToQuestion(idx)}
-                aria-label={`Jump to question ${idx + 1}`}
-                className={cn(
-                  "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border font-mono text-xs font-medium transition",
-                  active
-                    ? "border-indigo-700 bg-indigo-700 text-white"
-                    : solvedClean
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : revealed
-                        ? "border-amber-200 bg-amber-50 text-amber-800"
-                        : hasWrong
-                          ? "border-rose-200 bg-rose-50 text-rose-800"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300",
-                )}
-              >
-                {idx + 1}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      </WorkspaceShell>
+    );
+  }
 
-      {/* Main Question Card */}
-      <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+  return (
+    <WorkspaceShell
+      studySetId={studySetId}
+      studySetTitle={studySetTitle}
+      activeSection="quiz"
+      centerSlot={topBarCenter}
+      rightSlot={topBarRight}
+      progressPercent={progressPercent}
+    >
+      <div className="mx-auto max-w-[740px] px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
+        {/* Compact Question Stepper Strip */}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {questions.map((q, idx) => {
+              const active = idx === currentIndex;
+              const solvedClean =
+                q.resolved && q.attempts.some((a) => a.isCorrect);
+              const revealed = q.resolved && !solvedClean;
+              const hasWrong =
+                !q.resolved &&
+                q.attempts.some((a) => !a.isCorrect && !a.revealed);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => goToQuestion(idx)}
+                  aria-label={`Jump to question ${idx + 1}`}
+                  className={cn(
+                    "flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-medium",
+                    active
+                      ? "border-[#111113] bg-[#111113] text-white"
+                      : solvedClean
+                        ? "border-[#bbf7d0] bg-[#f2fbf7] text-[#0e9f6e]"
+                        : revealed
+                          ? "border-[#fde68a] bg-[#fffbeb] text-[#b45309]"
+                          : hasWrong
+                            ? "border-[#fecdd3] bg-[#fff5f5] text-[#b91c1c]"
+                            : "border-[#e5dfd5] bg-white text-[#6b7280] hover:border-[#111113] hover:text-[#111113]",
+                  )}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="font-mono text-[11px] text-[#6b7280] md:hidden">
+            {currentIndex + 1}/{totalCount}
+          </span>
+        </div>
+
+        {/* Distraction-Free Question Header (Plain Mono Kicker — ZERO pastel pill) */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+            className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#57534e] uppercase"
             data-testid="active-concept-pill"
           >
             {currentQuestion.conceptName}
           </span>
-          <span className="hidden text-[11px] text-slate-400 sm:inline">
-            Shortcuts: 1–4 select · Enter submit/next
+          <span className="hidden font-mono text-[11px] text-[#9ca3af] sm:inline">
+            1–4 select · Enter submit
           </span>
         </div>
 
-        <h2
-          className="text-lg leading-7 font-semibold text-slate-900 sm:text-xl sm:leading-8"
+        <h1
+          className="font-display mt-3 text-[22px] leading-[1.3] font-bold tracking-tight text-[#111113] sm:text-[26px]"
           data-testid="question-prompt"
         >
           {currentQuestion.prompt}
-        </h2>
+        </h1>
 
-        <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Answer choices">
+        {/* 4 Clean Numbered Answer Rows (Pelajarin.ai Ergonomics, instant keyboard feedback) */}
+        <div
+          className="mt-7 space-y-2.5"
+          role="radiogroup"
+          aria-label="Answer choices"
+        >
           {currentQuestion.options.map((option, idx) => {
-            const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
+            const numLabel = String(idx + 1);
             const isSelected = selectedIndex === idx;
             const wasTriedWrong = wrongIndicesForCurrent.has(idx);
             const isCorrectOption =
@@ -495,40 +486,41 @@ export function QuizRunner({
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                disabled={currentQuestion.resolved || wasTriedWrong || isSubmitting}
+                disabled={
+                  currentQuestion.resolved || wasTriedWrong || isSubmitting
+                }
                 data-testid={`option-${idx}`}
                 onClick={() => setSelectedIndex(idx)}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default",
+                  "flex w-full cursor-pointer items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111113] disabled:cursor-default",
                   isCorrectOption
-                    ? "border-emerald-400 bg-emerald-50/70 text-emerald-950"
+                    ? "border-[#0e9f6e] bg-[#f2fbf7] text-[#064e3b]"
                     : isUserWrongFinal
-                      ? "border-rose-200 bg-rose-50/60 text-slate-500"
+                      ? "border-[#fecdd3] bg-[#fff7f7] text-[#6b7280]"
                       : isSelected
-                        ? "border-indigo-600 bg-indigo-50/60 text-slate-900 ring-1 ring-indigo-600/20"
-                        : "border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70",
+                        ? "border-[1.5px] border-[#111113] bg-[#faf7f2] text-[#111113]"
+                        : "border-[#e5dfd5] bg-white text-[#111113] hover:border-[#b8b0a3]",
                 )}
               >
                 <span
                   className={cn(
                     "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold",
                     isCorrectOption
-                      ? "border-emerald-500 bg-emerald-600 text-white"
+                      ? "border-[#0e9f6e] bg-[#0e9f6e] text-white"
                       : isUserWrongFinal
-                        ? "border-rose-300 bg-rose-100 text-rose-700"
+                        ? "border-[#fecdd3] bg-white text-[#b91c1c]"
                         : isSelected
-                          ? "border-indigo-700 bg-indigo-700 text-white"
-                          : "border-slate-300 bg-slate-50 text-slate-600",
+                          ? "border-[#111113] bg-[#111113] text-white"
+                          : "border-[#e5dfd5] bg-[#fcfaf7] text-[#57534e]",
                   )}
                 >
-                  {letter}
+                  {numLabel}
                 </span>
-                <span className="flex-1 text-sm leading-6">{option}</span>
+                <span className="flex-1 text-[15px] leading-6">{option}</span>
                 {isCorrectOption ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0e9f6e]" />
                 ) : isUserWrongFinal ? (
-                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                    <XCircle className="h-3 w-3" />
+                  <span className="mt-1 shrink-0 font-mono text-[11px] font-medium text-[#b91c1c]">
                     Tried
                   </span>
                 ) : null}
@@ -537,18 +529,15 @@ export function QuizRunner({
           })}
         </div>
 
-        {/* Confidence Self-Check & Submit */}
+        {/* Minimalist Confidence Self-Check + Ink Pill Submit */}
         {!currentQuestion.resolved && (
-          <div className="mt-6 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="mb-1.5 text-xs font-medium text-slate-600">
-                Confidence self-check{" "}
-                <span className="font-normal text-slate-400">
-                  (required)
-                </span>
-              </p>
+          <div className="mt-7 flex flex-col gap-4 border-t border-[#eae6df] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] font-medium tracking-wider text-[#6b7280] uppercase">
+                Confidence:
+              </span>
               <div
-                className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1"
+                className="inline-flex rounded-full border border-[#e5dfd5] bg-[#f3eee5] p-0.5"
                 role="group"
                 aria-label="Confidence self-check"
               >
@@ -557,10 +546,10 @@ export function QuizRunner({
                   data-testid="confidence-sure"
                   onClick={() => setConfidence("sure")}
                   className={cn(
-                    "cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-medium transition",
+                    "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold",
                     confidence === "sure"
-                      ? "bg-white text-indigo-800 shadow-xs ring-1 ring-slate-200"
-                      : "text-slate-600 hover:text-slate-900",
+                      ? "bg-white text-[#111113] ring-1 ring-[#111113]"
+                      : "text-[#57534e] hover:text-[#111113]",
                   )}
                 >
                   Sure
@@ -570,10 +559,10 @@ export function QuizRunner({
                   data-testid="confidence-unsure"
                   onClick={() => setConfidence("unsure")}
                   className={cn(
-                    "cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-medium transition",
+                    "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold",
                     confidence === "unsure"
-                      ? "bg-white text-amber-800 shadow-xs ring-1 ring-slate-200"
-                      : "text-slate-600 hover:text-slate-900",
+                      ? "bg-white text-[#111113] ring-1 ring-[#111113]"
+                      : "text-[#57534e] hover:text-[#111113]",
                   )}
                 >
                   Unsure
@@ -588,12 +577,13 @@ export function QuizRunner({
                 selectedIndex === null || confidence === null || isSubmitting
               }
               data-testid="btn-submit-answer"
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : null}
-              Submit Answer
+              <span>Submit Answer</span>
+              <span className="font-mono text-xs text-white/70">↵</span>
             </button>
           </div>
         )}
@@ -601,7 +591,7 @@ export function QuizRunner({
         {error ? (
           <p
             role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+            className="mt-4 rounded-xl border border-[#fecdd3] bg-[#fff5f5] px-4 py-3 text-sm text-[#b91c1c]"
           >
             {error}
           </p>
@@ -620,32 +610,32 @@ export function QuizRunner({
           />
         ) : null}
 
-        {/* Resolved explanation + grounded source citation */}
+        {/* Resolved feedback + grounded source citation */}
         {currentQuestion.resolved && (
           <div
-            className="mt-6 space-y-4 border-t border-slate-100 pt-5"
+            className="mt-7 space-y-4 border-t border-[#eae6df] pt-6"
             data-testid="resolved-feedback"
           >
             <div
               className={cn(
-                "flex items-start gap-2.5 rounded-xl border p-4",
+                "flex items-start gap-3 rounded-xl border p-4",
                 latestAttempt?.isCorrect
-                  ? "border-emerald-200 bg-emerald-50/70"
-                  : "border-amber-200 bg-amber-50/70",
+                  ? "border-[#bbf7d0] bg-[#f2fbf7]"
+                  : "border-[#fde68a] bg-[#fffbeb]",
               )}
             >
               {latestAttempt?.isCorrect ? (
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0e9f6e]" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#b45309]" />
               )}
               <div>
                 <p
                   className={cn(
                     "text-sm font-semibold",
                     latestAttempt?.isCorrect
-                      ? "text-emerald-950"
-                      : "text-amber-950",
+                      ? "text-[#065f46]"
+                      : "text-[#92400e]",
                   )}
                 >
                   {latestAttempt?.isCorrect
@@ -654,7 +644,7 @@ export function QuizRunner({
                       : "Correct!"
                     : `Answer revealed: Option ${OPTION_LETTERS[currentQuestion.correctIndex]}`}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-slate-700">
+                <p className="mt-1 text-sm leading-6 text-[#27272a]">
                   {currentQuestion.explanation}
                 </p>
               </div>
@@ -665,22 +655,24 @@ export function QuizRunner({
               quoteVerified={currentQuestion.quoteVerified}
             />
 
-            <div className="flex justify-end">
+            <div className="flex justify-end pt-1">
               <button
                 type="button"
                 onClick={handleAdvance}
                 data-testid="btn-next-question"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-800"
+                className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327]"
               >
-                {allResolved || roundCompleted
-                  ? "View Mastery Dashboard"
-                  : "Next Question"}
+                <span>
+                  {allResolved || roundCompleted
+                    ? "View Mastery Dashboard"
+                    : "Next Question"}
+                </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         )}
-      </article>
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
