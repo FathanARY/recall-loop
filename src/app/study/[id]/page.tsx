@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { BrandHeader } from "@/components/BrandHeader";
 import { QuizRunner } from "@/components/QuizRunner";
 import { getCurrentSessionId } from "@/lib/security/session";
 import { getStudySetDetail } from "@/lib/study/queries";
@@ -43,16 +42,11 @@ export default async function StudyQuizPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc]">
-      <BrandHeader />
-      <main className="mx-auto max-w-3xl px-4 py-7 sm:px-6 sm:py-10">
-        <QuizRunner
-          key={selectedRound.id}
-          studySetId={detail.id}
-          studySetTitle={detail.title}
-          initialRound={selectedRound}
-        />
-      </main>
-    </div>
+    <QuizRunner
+      key={selectedRound.id}
+      studySetId={detail.id}
+      studySetTitle={detail.title}
+      initialRound={selectedRound}
+    />
   );
 }
