@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { BrandHeader } from "@/components/BrandHeader";
 import { DashboardView } from "@/components/DashboardView";
 import { getCurrentSessionId } from "@/lib/security/session";
 import { getStudySetDetail } from "@/lib/study/queries";
@@ -28,12 +27,5 @@ export default async function StudyDashboardPage({
     notFound();
   }
 
-  return (
-    <div className="min-h-screen bg-[#f8fafc]">
-      <BrandHeader />
-      <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
-        <DashboardView studySet={detail} />
-      </main>
-    </div>
-  );
+  return <DashboardView studySet={detail} />;
 }
