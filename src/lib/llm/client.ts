@@ -22,9 +22,9 @@ import {
   type GeneratedRetestQuiz,
 } from "./schemas";
 
-export const DEFAULT_PRIMARY_MODEL = "hive/deepseek-ai/deepseek-v4.1-flash-1214";
-export const DEFAULT_FALLBACK_MODEL = "hive/zai-org/glm-5.3-flash";
-export const DEFAULT_TERTIARY_MODEL = "hive/deepseek-ai/deepseek-v4.1-flash-1017";
+export const DEFAULT_PRIMARY_MODEL = "deepseek-ai/deepseek-v4.1-flash-1214";
+export const DEFAULT_FALLBACK_MODEL = "zai-org/glm-5.3-flash";
+export const DEFAULT_TERTIARY_MODEL = "deepseek-ai/deepseek-v4.1-flash-1017";
 const REQUEST_TIMEOUT_MS = 25_000;
 
 export interface LlmConfig {
