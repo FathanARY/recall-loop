@@ -1,20 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --surface-canvas: #f8fafc;
+  --surface-canvas: #fcfaf7;
   --surface-card: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --border-subtle: #e2e8f0;
-  --ink-primary: #0f172a;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
-  --accent-indigo: #4338ca;
-  --accent-indigo-hover: #3730a3;
+  --surface-paper: #faf6f0;
+  --border-chrome: #eae6df;
+  --border-card: #e5dfd5;
+  --ink-primary: #111113;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
+  --brand-tangerine: #ff5a1f;
+  --brand-violet: #6d5df6;
+  --highlighter-yellow: #ffe169;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -25,28 +34,72 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.paper-ruled {
+  background-color: var(--surface-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(17, 17, 19, 0.045) 27px,
+    rgba(17, 17, 19, 0.045) 28px
+  );
+}
+
+.btn-press {
+  transition: transform 150ms var(--ease-out), background-color 150ms ease,
+    border-color 150ms ease, color 150ms ease;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 @keyframes cursor-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .streaming-cursor {
   display: inline-block;
   width: 0.45rem;
   height: 1rem;
-  margin-left: 0.15rem;
+  margin-left: 0.2rem;
   vertical-align: -0.15rem;
-  background-color: var(--accent-indigo);
-  border-radius: 1px;
+  background-color: var(--brand-tangerine);
+  border-radius: 2px;
   animation: cursor-blink 0.9s steps(1) infinite;
 }
 
+/* Album Rail hover gating — prevents stuck hover states on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .album-rail-sibling:hover {
+    opacity: 1 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .streaming-cursor {
     animation: none;
   }
-  * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
+  .rail-card-motion {
+    transition-property: opacity !important;
+    transition-duration: 150ms !important;
   }
 }
