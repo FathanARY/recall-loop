@@ -5,8 +5,8 @@ test.describe("RecallLoop full diagnostic active-recall loop", () => {
     page,
     request,
   }) => {
-    // 1. Land on home page and start Indonesian UTBK Biology sample in 1 click
-    await page.goto("/");
+    // 1. Land on home page and wait for hydration before clicking sample card
+    await page.goto("/", { waitUntil: "networkidle" });
     await expect(
       page.getByRole("heading", {
         name: /Stop re-reading\. Test what you actually understand\./i,
@@ -14,7 +14,7 @@ test.describe("RecallLoop full diagnostic active-recall loop", () => {
     ).toBeVisible();
 
     await page.getByTestId("sample-card-utbk-biologi-fotosintesis").click();
-    await page.waitForURL(/\/study\/[0-9a-f-]{36}$/);
+    await page.waitForURL(/\/study\/[0-9a-f-]{36}$/, { timeout: 30_000 });
 
     const studyUrl = page.url();
     const studySetId = studyUrl.split("/study/")[1] ?? "";
