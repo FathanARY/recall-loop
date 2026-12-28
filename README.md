@@ -36,7 +36,7 @@ flowchart LR
 
 - **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 (`strict` + `noUncheckedIndexedAccess`), Tailwind CSS v4
 - **Database:** PostgreSQL (Neon / Supabase / Local) + Drizzle ORM (`pg`)
-- **AI Gateway:** OpenAI-compatible `/chat/completions` (`hive/deepseek-ai/deepseek-v4.1-flash-1214` primary, `hive/zai-org/glm-5.3-flash` fallback, optional tertiary) + Zod v4 + SSE Streaming
+- **AI Gateway:** OpenAI-compatible `/chat/completions` (`deepseek-ai/deepseek-v4.1-flash-1214` primary, `zai-org/glm-5.3-flash` fallback, optional tertiary) + Zod v4 + SSE Streaming
 - **Ingestion:** `unpdf` pure-JS PDF text extraction with `%PDF-` magic-byte check and scanned-PDF rejection
 - **Testing & CI:** Vitest (39 unit tests), Playwright E2E (`LLM_MOCK_MODE=true`), GitHub Actions with `postgres:16-alpine` service container
 
@@ -52,8 +52,8 @@ flowchart LR
    SESSION_SECRET="replace-with-at-least-32-random-hex-chars"
    LLM_BASE_URL="https://your-gateway-url/v1"
    LLM_API_KEY="your-api-key"
-   LLM_MODEL="hive/deepseek-ai/deepseek-v4.1-flash-1214"
-   LLM_FALLBACK_MODEL="hive/zai-org/glm-5.3-flash"
+   LLM_MODEL="deepseek-ai/deepseek-v4.1-flash-1214"
+   LLM_FALLBACK_MODEL="zai-org/glm-5.3-flash"
    LLM_MOCK_MODE="true"
    ```
 3. Push schema (or run generated migrations):
