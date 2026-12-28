@@ -9,7 +9,7 @@ test.describe("RecallLoop full diagnostic active-recall loop", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(
       page.getByRole("heading", {
-        name: /Stop re-reading\. Test what you actually understand\./i,
+        name: /Stop Re-Reading\. Prove What You Know\./i,
       }),
     ).toBeVisible();
 
