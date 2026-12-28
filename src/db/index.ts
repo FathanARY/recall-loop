@@ -29,14 +29,8 @@ export function getDb(): RecallLoopDb {
     });
 
   const db = drizzle(pool, { schema });
-
-  if (process.env.NODE_ENV !== "production") {
-    globalThis.__recallLoopPool = pool;
-    globalThis.__recallLoopDb = db;
-  } else {
-    globalThis.__recallLoopPool = pool;
-    globalThis.__recallLoopDb = db;
-  }
+  globalThis.__recallLoopPool = pool;
+  globalThis.__recallLoopDb = db;
 
   return db;
 }
