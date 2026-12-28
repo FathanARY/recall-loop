@@ -49,6 +49,20 @@ This document records real architectural trade-offs, root-cause bug investigatio
 - **Root Cause:** `git status --porcelain` collapses new untracked directories into a single directory path entry (`drizzle/`), so `git add -- drizzle/` staged everything inside it.
 - **Fix:** Reset `HEAD~1` immediately, enumerated individual untracked files via `git ls-files --others --exclude-standard`, and recommitted all 3 migration files separately (`aba2ecb`, `1bd64f8`, `a9f2ccb`).
 
+### BUG-004: Live Gateway Flash Models Timing Out at 25s Due to Default Chain-of-Thought Reasoning
+- **Symptom:** First live test against `https://api.deploy.com/api/v1` took `71,042ms` for quiz generation (both primary `deepseek-ai/deepseek-v4.1-flash-1214` and fallback `zai-org/glm-5.3-flash` aborted at the 25s timeout, forcing fallback all the way to tertiary `deepseek-ai/deepseek-v4.1-flash-1017`) and `20,337ms` for a Stage 1 SSE Socratic hint.
+- **Root Cause:** Probing individual models revealed all three gateway models default to generating unconstrained `reasoning_content` (`1,800–4,000+` hidden reasoning tokens) before emitting JSON or SSE `content` deltas.
+- **Fix:** Benchmarked candidate parameters (`reasoning_effort`, `thinking`, `chat_template_kwargs`), confirmed `reasoning_effort: "none"` zeroes `reasoning_tokens` cleanly on DeepSeek models, added `reasoning_effort: "none"` to `src/lib/llm/client.ts` (`cb699fd`), tightened the diagnostic prompt to 5–6 concise questions (`3b3b8a9`), and set `export const maxDuration = 60` on all three LLM route handlers (`d90f0ed`, `bf8efba`, `33ddafe`) for Vercel serverless safety. Measured live latency dropped from `71.0s → 17.5s` on primary (`6/6` quotes verified, zero repair/fallback) and `20.3s → 2.37s` (8.6x speedup) on live SSE hints.
+
+### BUG-005: Playwright E2E Click Swallowed Before React 19 Hydration
+- **Symptom:** First Playwright E2E run against Neon PostgreSQL timed out on `waitForURL(/\/study\/.../)`, while the failure screenshot still displayed the initial sample cards with no progress spinner or `/api/study-sets` request.
+- **Root Cause:** Next.js 16 SSR streamed `<button data-testid="sample-card-...">` immediately on `load`, so Playwright clicked the button milliseconds before `IngestionHub` hydrated its client `onClick` handler.
+- **Fix:** Updated `e2e/recall-loop.spec.ts` to wait for `{ waitUntil: "networkidle" }` before triggering client interactions (`0da072d`); full E2E loop now passes reliably in `15.1s` against live Neon PostgreSQL.
+
+### BUG-006: `drizzle-kit` Ignored `.env.local`
+- **Symptom:** `drizzle.config.ts` imported `dotenv/config`, which only reads `.env` and misses Next.js's standard `.env.local`.
+- **Fix:** Explicitly loaded `.env.local` before `.env` in `drizzle.config.ts` (`a05df23`), allowing `npx drizzle-kit migrate` to apply `0000_init_schema.sql` cleanly to Neon.
+
 ---
 
 ## 3. Coding Agent Review & Override Log
