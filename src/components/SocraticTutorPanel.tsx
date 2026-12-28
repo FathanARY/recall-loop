@@ -144,7 +144,7 @@ export function SocraticTutorPanel({
     }
   }
 
-  const wrongNumber = wrongOptionIndex + 1;
+  const wrongLetter = ["A", "B", "C", "D"][wrongOptionIndex] ?? "A";
 
   return (
     <div
@@ -162,8 +162,8 @@ export function SocraticTutorPanel({
           />
           <p className="text-sm font-semibold text-[#111113]">
             {isMisconceptionFeedback
-              ? `High-confidence misconception caught (Option ${wrongNumber})`
-              : `Not quite right yet (Option ${wrongNumber})`}
+              ? `High-confidence misconception caught (Option ${wrongLetter})`
+              : `Not quite right yet (Option ${wrongLetter})`}
           </p>
         </div>
         <span className="font-mono text-[11px] text-[#6b7280]">
