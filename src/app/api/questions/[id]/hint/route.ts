@@ -7,6 +7,7 @@ import { hintBodySchema, uuidSchema } from "@/lib/validation/inputs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 function encodeSseEvent(payload: Record<string, unknown>): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(payload)}\n\n`);
