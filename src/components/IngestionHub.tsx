@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   ClipboardPaste,
   FileText,
@@ -15,6 +14,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
+import { SampleNotebookRail } from "@/components/SampleNotebookRail";
 import {
   MAX_PDF_BYTES,
   MAX_SOURCE_CHARS,
@@ -50,7 +50,6 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [activeSampleKey, setActiveSampleKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isSubmitting) return;
@@ -71,7 +70,6 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
     if (isSubmitting) return;
     setError(null);
     setProgressStep(0);
-    setActiveSampleKey(sampleKey);
     setIsSubmitting(true);
 
     try {
@@ -87,14 +85,12 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
       if (!response.ok || !payload.studySetId) {
         setError(payload.error ?? "Failed to create sample study set.");
         setIsSubmitting(false);
-        setActiveSampleKey(null);
         return;
       }
       router.push(`/study/${payload.studySetId}`);
     } catch {
       setError("Network error while creating study set. Please try again.");
       setIsSubmitting(false);
-      setActiveSampleKey(null);
     }
   }
 
@@ -185,61 +181,72 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
   }
 
   return (
-    <div className="space-y-10">
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div
-          role="tablist"
-          aria-label="Study material input mode"
-          className="flex border-b border-slate-200 bg-slate-50/70 px-3 pt-2.5 sm:px-5"
-        >
-          {(
-            [
-              { id: "sample", label: "Try a Sample", Icon: Sparkles },
-              { id: "paste", label: "Paste Notes", Icon: ClipboardPaste },
-              { id: "pdf", label: "Upload PDF", Icon: FileUp },
-            ] as const
-          ).map(({ id, label, Icon }) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                disabled={isSubmitting}
-                onClick={() => {
-                  setActiveTab(id);
-                  setError(null);
-                }}
-                className={cn(
-                  "relative inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed",
-                  active
-                    ? "border-indigo-700 text-indigo-800"
-                    : "border-transparent text-slate-600 hover:text-slate-900",
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+    <div className="space-y-16">
+      <section id="start-session" className="scroll-mt-24">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#111113] sm:text-3xl">
+            Start a Diagnostic Session
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-[#4b5563]">
+            Browse a curated sample notebook on the rail below, paste your own
+            lecture notes, or drop in a text-based PDF.
+          </p>
+
+          {/* Clean Tactile Segmented Tab Switcher */}
+          <div
+            role="tablist"
+            aria-label="Study material input mode"
+            className="mt-6 inline-flex rounded-full border border-[#e5dfd5] bg-[#f3eee5] p-1"
+          >
+            {(
+              [
+                { id: "sample", label: "Try a Sample", Icon: Sparkles },
+                { id: "paste", label: "Paste Notes", Icon: ClipboardPaste },
+                { id: "pdf", label: "Upload PDF", Icon: FileUp },
+              ] as const
+            ).map(({ id, label, Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    setActiveTab(id);
+                    setError(null);
+                  }}
+                  className={cn(
+                    "btn-press inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-150 disabled:cursor-not-allowed sm:text-sm",
+                    active
+                      ? "bg-[#111113] text-white"
+                      : "text-[#57534e] hover:text-[#111113]",
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="mt-8">
           {isSubmitting ? (
             <div
-              className="mx-auto max-w-md py-8"
+              className="mx-auto max-w-md rounded-2xl border border-[#e5dfd5] bg-white p-7"
               data-testid="generation-progress"
               aria-live="polite"
             >
               <div className="mb-4 flex items-center justify-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#fff4ee] text-[#ff5a1f]">
                   <Loader2 className="h-5 w-5 animate-spin" />
                 </span>
               </div>
-              <h2 className="text-center text-base font-semibold text-slate-900">
+              <h3 className="font-display text-center text-lg font-bold text-[#111113]">
                 Building your diagnostic session
-              </h2>
+              </h3>
               <ol className="mt-5 space-y-2.5">
                 {PROGRESS_STEPS.map((step, idx) => {
                   const done = idx < progressStep;
@@ -248,20 +255,20 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                     <li
                       key={step}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm transition",
+                        "flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm",
                         done
-                          ? "border-emerald-200 bg-emerald-50/60 text-emerald-800"
+                          ? "border-[#c7ebd9] bg-[#f2fbf7] text-[#0e9f6e]"
                           : current
-                            ? "border-indigo-200 bg-indigo-50/60 font-medium text-indigo-900"
-                            : "border-slate-200 bg-slate-50 text-slate-500",
+                            ? "border-[#111113] bg-[#fcfaf7] font-medium text-[#111113]"
+                            : "border-[#eae6df] bg-white text-[#9ca3af]",
                       )}
                     >
                       {done ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0e9f6e]" />
                       ) : current ? (
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#ff5a1f]" />
                       ) : (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-slate-300" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4cdc2]" />
                       )}
                       <span>{step}</span>
                     </li>
@@ -274,71 +281,33 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
               {error ? (
                 <div
                   role="alert"
-                  className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800"
+                  className="mx-auto mb-6 flex max-w-2xl items-start gap-2.5 rounded-xl border border-[#fecdd3] bg-[#fff5f5] px-4 py-3 text-sm text-[#b91c1c]"
                 >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#dc2626]" />
                   <span>{error}</span>
                 </div>
               ) : null}
 
               {activeTab === "sample" && (
-                <div>
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm text-slate-600">
-                      Jump straight into a complete diagnostic loop in under 10
-                      seconds — no signup required.
-                    </p>
-                  </div>
-                  <div className="grid gap-3.5 sm:grid-cols-3">
-                    {samples.map((sample) => (
-                      <button
-                        key={sample.key}
-                        type="button"
-                        onClick={() => void submitSample(sample.key)}
-                        data-testid={`sample-card-${sample.key}`}
-                        className={cn(
-                          "group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/40 p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50/30 hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                          activeSampleKey === sample.key &&
-                            "border-indigo-400 bg-indigo-50/40",
-                        )}
-                      >
-                        <div>
-                          <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                              {sample.category}
-                            </span>
-                            <span className="font-mono text-[11px] font-medium text-slate-500 uppercase">
-                              {sample.language}
-                            </span>
-                          </div>
-                          <h3 className="text-sm font-semibold leading-snug text-slate-900 group-hover:text-indigo-900">
-                            {sample.title}
-                          </h3>
-                          <p className="mt-1.5 text-xs leading-5 text-slate-600">
-                            {sample.description}
-                          </p>
-                        </div>
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs font-medium text-indigo-700">
-                          <span>Start quiz · ~{sample.estimatedMinutes} min</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <SampleNotebookRail
+                  samples={samples}
+                  onSelectSample={(key) => void submitSample(key)}
+                  disabled={isSubmitting}
+                />
               )}
 
               {activeTab === "paste" && (
-                <form onSubmit={(e) => void submitPaste(e)} className="space-y-4">
+                <form
+                  onSubmit={(e) => void submitPaste(e)}
+                  className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-[#e5dfd5] bg-white p-5 sm:p-7"
+                >
                   <div>
                     <label
                       htmlFor="paste-title"
-                      className="mb-1.5 block text-xs font-medium text-slate-700"
+                      className="mb-1.5 block font-mono text-[11px] font-medium tracking-wider text-[#57534e] uppercase"
                     >
                       Study set title{" "}
-                      <span className="font-normal text-slate-400">
-                        (optional)
-                      </span>
+                      <span className="text-[#9ca3af]">(optional)</span>
                     </label>
                     <input
                       id="paste-title"
@@ -347,14 +316,15 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. Termodinamika Bab 3 or Operating Systems Deadlocks"
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                      className="w-full rounded-xl border border-[#e5dfd5] bg-[#fcfaf7] px-3.5 py-2.5 text-sm text-[#111113] placeholder:text-[#9ca3af] focus:border-[#111113] focus:bg-white focus:outline-none"
                     />
                   </div>
+
                   <div>
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <label
                         htmlFor="paste-content"
-                        className="text-xs font-medium text-slate-700"
+                        className="font-mono text-[11px] font-medium tracking-wider text-[#57534e] uppercase"
                       >
                         Study notes (Indonesian or English)
                       </label>
@@ -362,10 +332,10 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                         className={cn(
                           "font-mono text-xs tabular-nums",
                           pasteValid
-                            ? "text-emerald-700"
+                            ? "text-[#0e9f6e]"
                             : trimmedPasteLen > MAX_SOURCE_CHARS
-                              ? "text-rose-700"
-                              : "text-slate-500",
+                              ? "text-[#b91c1c]"
+                              : "text-[#6b7280]",
                         )}
                       >
                         {trimmedPasteLen.toLocaleString()} /{" "}
@@ -378,21 +348,22 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                       value={pasteText}
                       onChange={(e) => setPasteText(e.target.value)}
                       placeholder="Paste at least 500 characters of lecture notes, textbook summary, or exam review sheet..."
-                      className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-[#e5dfd5] bg-[#fcfaf7] px-3.5 py-3 text-sm leading-6 text-[#111113] placeholder:text-[#9ca3af] focus:border-[#111113] focus:bg-white focus:outline-none"
                     />
-                    <p className="mt-1.5 text-xs text-slate-500">
+                    <p className="mt-1.5 text-xs text-[#6b7280]">
                       {trimmedPasteLen < MIN_SOURCE_CHARS
                         ? `Add ${(MIN_SOURCE_CHARS - trimmedPasteLen).toLocaleString()} more characters to generate a grounded diagnostic quiz.`
                         : "Ready — quiz language will automatically match your notes."}
                     </p>
                   </div>
-                  <div className="flex justify-end">
+
+                  <div className="flex justify-end pt-1">
                     <button
                       type="submit"
                       disabled={!pasteValid}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-45"
                     >
-                      Generate Diagnostic Quiz
+                      <span>Generate Diagnostic Quiz</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -400,14 +371,17 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
               )}
 
               {activeTab === "pdf" && (
-                <form onSubmit={(e) => void submitPdf(e)} className="space-y-4">
+                <form
+                  onSubmit={(e) => void submitPdf(e)}
+                  className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-[#e5dfd5] bg-white p-5 sm:p-7"
+                >
                   <div>
                     <label
                       htmlFor="pdf-title"
-                      className="mb-1.5 block text-xs font-medium text-slate-700"
+                      className="mb-1.5 block font-mono text-[11px] font-medium tracking-wider text-[#57534e] uppercase"
                     >
                       Study set title{" "}
-                      <span className="font-normal text-slate-400">
+                      <span className="text-[#9ca3af]">
                         (optional, defaults to filename)
                       </span>
                     </label>
@@ -418,9 +392,10 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. Lecture 4 — Monetary Policy"
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                      className="w-full rounded-xl border border-[#e5dfd5] bg-[#fcfaf7] px-3.5 py-2.5 text-sm text-[#111113] placeholder:text-[#9ca3af] focus:border-[#111113] focus:bg-white focus:outline-none"
                     />
                   </div>
+
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -433,10 +408,10 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                       validateAndPickFile(e.dataTransfer.files[0] ?? null);
                     }}
                     className={cn(
-                      "flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition",
+                      "flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-colors duration-150",
                       isDragging
-                        ? "border-indigo-500 bg-indigo-50/50"
-                        : "border-slate-300 bg-slate-50/50 hover:border-slate-400",
+                        ? "border-[#ff5a1f] bg-[#fff4ee]"
+                        : "border-[#d4cdc2] bg-[#fcfaf7] hover:border-[#111113]",
                     )}
                   >
                     <input
@@ -448,7 +423,7 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                         validateAndPickFile(e.target.files?.[0] ?? null)
                       }
                     />
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-indigo-700 shadow-xs">
+                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5dfd5] bg-white text-[#111113]">
                       {selectedFile ? (
                         <FileText className="h-5 w-5" />
                       ) : (
@@ -457,46 +432,46 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
                     </span>
                     {selectedFile ? (
                       <>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-sm font-semibold text-[#111113]">
                           {selectedFile.name}
                         </p>
-                        <p className="mt-1 font-mono text-xs text-slate-500">
+                        <p className="mt-1 font-mono text-xs text-[#6b7280]">
                           {(selectedFile.size / 1024).toFixed(0)} KB · PDF ready
                         </p>
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="mt-3 cursor-pointer text-xs font-medium text-indigo-700 hover:underline"
+                          className="mt-3 cursor-pointer text-xs font-semibold text-[#ff5a1f] hover:underline"
                         >
                           Choose a different file
                         </button>
                       </>
                     ) : (
                       <>
-                        <p className="text-sm font-medium text-slate-800">
+                        <p className="text-sm font-medium text-[#111113]">
                           Drop a text-based PDF here, or{" "}
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="cursor-pointer text-indigo-700 underline-offset-2 hover:underline"
+                            className="cursor-pointer font-semibold text-[#ff5a1f] underline-offset-2 hover:underline"
                           >
                             browse files
                           </button>
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Max 5 MB · Scanned/image-only PDFs are rejected with a
-                          clear message.
+                        <p className="mt-1 font-mono text-[11px] text-[#6b7280]">
+                          Max 5 MB · Scanned/image-only PDFs are rejected clearly
                         </p>
                       </>
                     )}
                   </div>
-                  <div className="flex justify-end">
+
+                  <div className="flex justify-end pt-1">
                     <button
                       type="submit"
                       disabled={!selectedFile}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-45"
                     >
-                      Extract &amp; Generate Quiz
+                      <span>Extract &amp; Generate Quiz</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -507,84 +482,88 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
         </div>
       </section>
 
+      {/* Clean Anti-Slop Recent Study Notebooks Shelf (NO pastel pills, NO top stripes) */}
       {recentSets.length > 0 && (
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-              Your Recent Study Sets
+        <section id="recent-library" className="scroll-mt-24">
+          <div className="mb-4 flex items-baseline justify-between border-b border-[#eae6df] pb-3">
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#111113]">
+              Your Recent Study Notebooks
             </h2>
-            <span className="text-xs text-slate-500">
+            <span className="font-mono text-[11px] text-[#6b7280]">
               Saved to this browser session
             </span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
             {recentSets.map((set) => (
               <div
                 key={set.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300"
+                className="flex flex-col justify-between rounded-2xl border border-[#e5dfd5] bg-white p-5 transition-colors duration-150 hover:border-[#111113]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <Link
                       href={`/study/${set.id}/dashboard`}
-                      className="line-clamp-1 text-sm font-semibold text-slate-900 hover:text-indigo-700"
+                      className="font-display line-clamp-1 text-base font-bold text-[#111113] hover:text-[#ff5a1f]"
                     >
                       {set.title}
                     </Link>
-                    <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-slate-700">
-                      {set.overallMastery}%
-                    </span>
-                  </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={cn(
-                        "h-full rounded-full transition-all",
-                        set.overallMastery >= 80
-                          ? "bg-emerald-600"
-                          : set.overallMastery >= 50
-                            ? "bg-amber-500"
-                            : "bg-rose-500",
-                      )}
-                      style={{ width: `${set.overallMastery}%` }}
-                    />
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <BookOpen className="h-3.5 w-3.5" />
-                      {set.conceptCount} concepts
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {set.roundCount}{" "}
-                      {set.roundCount === 1 ? "round" : "rounds"}
-                    </span>
-                    {set.misconceptionCount > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-800">
-                        <AlertTriangle className="h-3 w-3" />
+                    {set.misconceptionCount > 0 ? (
+                      <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] font-medium text-[#b91c1c]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
                         {set.misconceptionCount} misconception
                         {set.misconceptionCount === 1 ? "" : "s"}
                       </span>
-                    )}
+                    ) : null}
+                  </div>
+
+                  <p className="mt-1 font-mono text-[11px] text-[#6b7280]">
+                    {set.conceptCount} concepts · {set.roundCount}{" "}
+                    {set.roundCount === 1 ? "round" : "rounds"} ·{" "}
+                    {set.language.toUpperCase()}
+                  </p>
+
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-[#6b7280]">Mastery</span>
+                      <span className="font-semibold tabular-nums text-[#111113]">
+                        {set.overallMastery}%
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#efece6]">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-[width] duration-300",
+                          set.overallMastery >= 80
+                            ? "bg-[#0e9f6e]"
+                            : set.overallMastery >= 50
+                              ? "bg-[#d97706]"
+                              : "bg-[#dc2626]",
+                        )}
+                        style={{ width: `${set.overallMastery}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="mt-3.5 flex items-center gap-2 border-t border-slate-100 pt-3">
+
+                <div className="mt-4 flex items-center justify-between border-t border-[#f1ece4] pt-3 text-xs font-semibold">
                   <Link
                     href={
-                      set.latestRoundStatus === "in_progress" && set.latestRoundId
+                      set.latestRoundStatus === "in_progress" &&
+                      set.latestRoundId
                         ? `/study/${set.id}?round=${set.latestRoundId}`
                         : `/study/${set.id}`
                     }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                    className="inline-flex items-center gap-1 text-[#111113] hover:text-[#ff5a1f]"
                   >
                     {set.latestRoundStatus === "in_progress"
                       ? "Continue quiz"
                       : "Open quiz"}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                  <span className="text-slate-300">·</span>
                   <Link
                     href={`/study/${set.id}/dashboard`}
-                    className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                    className="text-[#6b7280] hover:text-[#111113]"
                   >
                     Mastery dashboard
                   </Link>
