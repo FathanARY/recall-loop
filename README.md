@@ -2,7 +2,7 @@
 
 **Diagnostic Active-Recall & Socratic Mastery Engine** — turn study notes or PDFs into source-cited diagnostic quizzes, catch high-confidence misconceptions, learn via 2-stage streaming Socratic hints, and close weak spots with targeted retest loops.
 
-> **Status:** MVP implementation complete (Phases 1–4 + Playwright E2E suite & GitHub Actions CI). Verified locally with `typecheck`, `lint`, `vitest` (39/39 passing), and `next build` under `LLM_MOCK_MODE=true`. Live Playwright CI run, PostgreSQL provisioning (Neon/Supabase), live LLM gateway smoke testing, and Vercel deployment are the remaining rollout steps.
+> **Status:** Full v1 MVP complete and verified end-to-end (`typecheck`, `lint`, 39/39 Vitest unit tests, `next build`, Playwright E2E against Neon PostgreSQL, and live `api.deploy.com` LLM gateway + SSE hint streaming). Ready for `git push` and Vercel deployment.
 
 ## Why RecallLoop?
 
