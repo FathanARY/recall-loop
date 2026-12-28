@@ -484,7 +484,24 @@ export async function getOwnedQuestionForHint(params: {
     )
     .limit(1);
 
-  return row ?? null;
+  if (!row) return null;
+
+  const wrongAttempts = await db
+    .select({ selectedIndex: attempts.selectedIndex })
+    .from(attempts)
+    .where(
+      and(
+        eq(attempts.questionId, row.questionId),
+        eq(attempts.sessionId, params.sessionId),
+        eq(attempts.isCorrect, false),
+        eq(attempts.revealed, false),
+      ),
+    );
+
+  return {
+    ...row,
+    wrongAttemptIndices: new Set(wrongAttempts.map((a) => a.selectedIndex)),
+  };
 }
 
 export async function saveHintLog(params: {
