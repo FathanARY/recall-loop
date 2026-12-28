@@ -1,14 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
-  ArrowLeft,
   ArrowRight,
   Award,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   FileText,
@@ -16,6 +13,7 @@ import {
   RotateCw,
 } from "lucide-react";
 import { getMasteryBarClass, MasteryBadge } from "@/components/MasteryBadge";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { cn } from "@/lib/utils";
 import type { StudySetDetailDto } from "@/types/study";
 
@@ -36,7 +34,9 @@ function buildHighlightedSegments(
   sourceText: string,
   quotes: readonly string[],
 ): TextSegment[] {
-  const uniqueQuotes = [...new Set(quotes.filter((q) => q.trim().length >= 15))];
+  const uniqueQuotes = [
+    ...new Set(quotes.filter((q) => q.trim().length >= 15)),
+  ];
   if (uniqueQuotes.length === 0) {
     return [{ text: sourceText, highlighted: false }];
   }
@@ -92,6 +92,7 @@ function buildHighlightedSegments(
 
 export function DashboardView({ studySet }: DashboardViewProps) {
   const router = useRouter();
+  const notesRef = useRef<HTMLElement | null>(null);
   const [isGeneratingRetest, setIsGeneratingRetest] = useState(false);
   const [retestError, setRetestError] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -118,6 +119,14 @@ export function DashboardView({ studySet }: DashboardViewProps) {
     () => buildHighlightedSegments(studySet.sourceText, verifiedResolvedQuotes),
     [studySet.sourceText, verifiedResolvedQuotes],
   );
+
+  const totalConcepts = Math.max(1, studySet.concepts.length);
+  const segMastered = (studySet.statusCounts.mastered / totalConcepts) * 100;
+  const segDeveloping =
+    (studySet.statusCounts.developing / totalConcepts) * 100;
+  const segWeak = (studySet.statusCounts.weak / totalConcepts) * 100;
+  const segMisconception =
+    (studySet.statusCounts.misconception / totalConcepts) * 100;
 
   async function handleRetestWeakConcepts() {
     if (isGeneratingRetest || allMastered) return;
@@ -146,341 +155,378 @@ export function DashboardView({ studySet }: DashboardViewProps) {
     }
   }
 
-  const radius = 38;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset =
-    circumference - (studySet.overallMastery / 100) * circumference;
+  function handleFocusNotes() {
+    setNotesOpen(true);
+    setTimeout(() => {
+      notesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  }
 
-  const ringStroke =
-    studySet.overallMastery >= 80
-      ? "stroke-emerald-600"
-      : studySet.overallMastery >= 50
-        ? "stroke-amber-500"
-        : "stroke-rose-600";
+  const topBarRight = (
+    <Link
+      href={`/study/${studySet.id}`}
+      className="btn-press inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e5dfd5] bg-white px-3.5 text-xs font-semibold text-[#111113] hover:border-[#111113]"
+    >
+      <span>Return to Quiz</span>
+      <ArrowRight className="h-3.5 w-3.5" />
+    </Link>
+  );
 
   return (
-    <div className="space-y-8">
-      {/* Header & breadcrumbs */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All study sets
-          </Link>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
-            {studySet.title}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Concept Mastery Dashboard · {studySet.concepts.length} concepts ·{" "}
+    <WorkspaceShell
+      studySetId={studySet.id}
+      studySetTitle={studySet.title}
+      activeSection={notesOpen ? "notes" : "mastery"}
+      rightSlot={topBarRight}
+      onSelectNotes={handleFocusNotes}
+    >
+      <div className="mx-auto max-w-4xl space-y-8 px-4 pt-7 pb-20 sm:px-8 sm:pt-10">
+        {/* Page Heading */}
+        <div>
+          <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#6b7280] uppercase">
+            Concept Mastery Report · {studySet.concepts.length} concepts ·{" "}
             {studySet.rounds.length}{" "}
             {studySet.rounds.length === 1 ? "round" : "rounds"}
           </p>
+          <h1 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#111113] sm:text-3xl">
+            {studySet.title}
+          </h1>
         </div>
 
-        <Link
-          href={`/study/${studySet.id}`}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
-        >
-          Return to Quiz
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-
-      {/* Overall Readiness Card + Primary Retest Action */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-5">
-            <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-              <svg className="h-24 w-24 -rotate-90" viewBox="0 0 96 96">
-                <circle
-                  cx="48"
-                  cy="48"
-                  r={radius}
-                  fill="none"
-                  stroke="#e2e8f0"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="48"
-                  cy="48"
-                  r={radius}
-                  fill="none"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={dashOffset}
-                  className={cn("transition-all duration-500", ringStroke)}
-                />
-              </svg>
-              <span
-                className="absolute font-mono text-xl font-semibold tabular-nums text-slate-900"
-                data-testid="overall-mastery-score"
-              >
-                {studySet.overallMastery}%
-              </span>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                Overall Readiness
+        {/* Diagnostic Readiness Card (NO pastel pill soup, NO top color bar) */}
+        <section className="rounded-2xl border border-[#e5dfd5] bg-white p-5 sm:p-7">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[10px] font-semibold tracking-[0.1em] text-[#6b7280] uppercase">
+                Diagnostic Readiness
               </p>
-              <div className="mt-2.5 grid grid-cols-2 gap-x-5 gap-y-2 text-xs sm:grid-cols-4">
-                <div>
-                  <span className="font-mono text-base font-semibold tabular-nums text-emerald-700">
-                    {studySet.statusCounts.mastered}
-                  </span>
-                  <p className="text-slate-500">Mastered</p>
-                </div>
-                <div>
-                  <span className="font-mono text-base font-semibold tabular-nums text-amber-600">
-                    {studySet.statusCounts.developing}
-                  </span>
-                  <p className="text-slate-500">Developing</p>
-                </div>
-                <div>
-                  <span className="font-mono text-base font-semibold tabular-nums text-rose-600">
-                    {studySet.statusCounts.weak}
-                  </span>
-                  <p className="text-slate-500">Weak</p>
-                </div>
-                <div>
-                  <span className="font-mono text-base font-semibold tabular-nums text-rose-800">
-                    {studySet.statusCounts.misconception}
-                  </span>
-                  <p className="text-slate-500">Misconceptions</p>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <div className="flex flex-col items-stretch gap-2 md:items-end">
-            {allMastered ? (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                <div className="flex items-center gap-2 font-semibold">
-                  <Award className="h-4 w-4 text-emerald-700" />
-                  All concepts mastered!
-                </div>
-                <p className="mt-0.5 text-xs text-emerald-800">
-                  Every concept reached &ge;80% mastery with a clean correct
-                  recall.
-                </p>
-                <Link
-                  href={`/study/${studySet.id}?round=${studySet.rounds[0]?.id ?? ""}`}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-800 underline underline-offset-2"
+              <div className="mt-2 flex items-baseline gap-3">
+                <span
+                  className="font-display text-5xl font-extrabold tracking-tight tabular-nums text-[#111113]"
+                  data-testid="overall-mastery-score"
                 >
-                  Practice Round 1 Again
-                </Link>
+                  {studySet.overallMastery}%
+                </span>
+                <span className="font-mono text-xs text-[#6b7280]">
+                  across {studySet.concepts.length} concepts
+                </span>
               </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => void handleRetestWeakConcepts()}
-                  disabled={isGeneratingRetest}
-                  data-testid="btn-retest-weak"
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isGeneratingRetest ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Generating targeted round...
-                    </>
-                  ) : (
-                    <>
-                      <RotateCw className="h-4 w-4" />
-                      Retest Weak Concepts ({nonMasteredCount})
-                    </>
-                  )}
-                </button>
-                <p className="text-xs text-slate-500">
-                  Targets misconceptions &amp; weak concepts with fresh stems.
-                </p>
-              </>
-            )}
 
-            {retestError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
-              >
-                {retestError}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      {/* Concept Mastery Breakdown */}
-      <section>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold tracking-tight text-slate-900">
-            Concept Breakdown
-          </h2>
-          <span className="text-xs text-slate-500">
-            Ordered by urgency (misconceptions first)
-          </span>
-        </div>
-
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          {studySet.concepts.map((concept) => (
-            <div
-              key={concept.id}
-              data-testid={`concept-card-${concept.masteryStatus}`}
-              className={cn(
-                "rounded-xl border bg-white p-4 shadow-xs transition",
-                concept.masteryStatus === "misconception"
-                  ? "border-rose-300 ring-1 ring-rose-100"
-                  : "border-slate-200",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  {concept.name}
-                </h3>
-                <MasteryBadge status={concept.masteryStatus} />
-              </div>
-              <p className="mt-1.5 text-xs leading-5 text-slate-600">
-                {concept.summary}
-              </p>
-
-              <div className="mt-3.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold tabular-nums text-slate-800">
-                    {concept.masteryScore}% mastery
-                  </span>
-                  <span className="text-slate-500">
-                    {concept.attemptsCount}{" "}
-                    {concept.attemptsCount === 1 ? "attempt" : "attempts"}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              {/* Clean Segmented Status Bar */}
+              <div className="mt-4 flex h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[#efece6]">
+                {segMastered > 0 ? (
                   <div
-                    className={cn(
-                      "h-full rounded-full transition-all duration-300",
-                      getMasteryBarClass(concept.masteryStatus),
-                    )}
-                    style={{ width: `${concept.masteryScore}%` }}
+                    className="h-full bg-[#0e9f6e]"
+                    style={{ width: `${segMastered}%` }}
                   />
-                </div>
+                ) : null}
+                {segDeveloping > 0 ? (
+                  <div
+                    className="h-full bg-[#d97706]"
+                    style={{ width: `${segDeveloping}%` }}
+                  />
+                ) : null}
+                {segWeak > 0 ? (
+                  <div
+                    className="h-full bg-[#e11d48]"
+                    style={{ width: `${segWeak}%` }}
+                  />
+                ) : null}
+                {segMisconception > 0 ? (
+                  <div
+                    className="h-full bg-[#dc2626]"
+                    style={{ width: `${segMisconception}%` }}
+                  />
+                ) : null}
               </div>
 
-              {concept.misconceptionCount > 0 && (
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-800">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  {concept.misconceptionCount} high-confidence misconception
-                  {concept.misconceptionCount === 1 ? "" : "s"}
-                </div>
-              )}
+              {/* Plain Typographic Breakdown (ZERO pastel rounded pills) */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-xs text-[#4b5563]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0e9f6e]" />
+                  <strong className="font-semibold text-[#111113]">
+                    {studySet.statusCounts.mastered}
+                  </strong>{" "}
+                  Mastered
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
+                  <strong className="font-semibold text-[#111113]">
+                    {studySet.statusCounts.developing}
+                  </strong>{" "}
+                  Developing
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e11d48]" />
+                  <strong className="font-semibold text-[#111113]">
+                    {studySet.statusCounts.weak}
+                  </strong>{" "}
+                  Weak
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#b91c1c]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
+                  <strong className="font-semibold">
+                    {studySet.statusCounts.misconception}
+                  </strong>{" "}
+                  Misconception
+                </span>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Round History */}
-      <section>
-        <h2 className="mb-3 text-base font-semibold tracking-tight text-slate-900">
-          Round History
-        </h2>
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-          <ul className="divide-y divide-slate-100">
-            {studySet.rounds.map((round) => {
-              const resolved = round.questions.filter((q) => q.resolved).length;
-              const solvedCorrect = round.questions.filter((q) =>
-                q.attempts.some((a) => a.isCorrect),
-              ).length;
-              return (
-                <li
-                  key={round.id}
-                  className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-900">
-                        {round.roundType === "diagnostic"
-                          ? `Diagnostic Round ${round.roundNumber}`
-                          : `Weak-Spot Retest #${round.roundNumber}`}
-                      </span>
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          round.status === "completed"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : "border-indigo-200 bg-indigo-50 text-indigo-800",
-                        )}
-                      >
-                        {round.status === "completed" ? (
-                          <CheckCircle2 className="h-3 w-3" />
-                        ) : null}
-                        {round.status === "completed"
-                          ? "Completed"
-                          : "In progress"}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {resolved}/{round.questions.length} resolved ·{" "}
-                      {solvedCorrect} solved correctly
-                    </p>
+            <div className="flex flex-col items-stretch gap-2 md:items-end">
+              {allMastered ? (
+                <div className="rounded-xl border border-[#bbf7d0] bg-[#f2fbf7] px-4 py-3 text-sm text-[#065f46]">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Award className="h-4 w-4 text-[#0e9f6e]" />
+                    All concepts mastered
                   </div>
+                  <p className="mt-0.5 text-xs text-[#047857]">
+                    Every concept reached &ge;80% mastery with clean recall.
+                  </p>
                   <Link
-                    href={`/study/${studySet.id}?round=${round.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                    href={`/study/${studySet.id}?round=${studySet.rounds[0]?.id ?? ""}`}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#065f46] underline underline-offset-2"
                   >
-                    {round.status === "completed" ? "Review round" : "Continue"}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    Practice Round 1 Again
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Collapsible Original Notes Drawer */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <button
-          type="button"
-          onClick={() => setNotesOpen((prev) => !prev)}
-          aria-expanded={notesOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-slate-50"
-        >
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <FileText className="h-4 w-4 text-slate-500" />
-            Original Study Notes
-            {verifiedResolvedQuotes.length > 0 && (
-              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                {verifiedResolvedQuotes.length} cited excerpts highlighted
-              </span>
-            )}
-          </span>
-          {notesOpen ? (
-            <ChevronUp className="h-4 w-4 text-slate-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-slate-500" />
-          )}
-        </button>
-
-        {notesOpen && (
-          <div className="border-t border-slate-200 bg-slate-50/50 px-5 py-4">
-            <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-              {noteSegments.map((segment, idx) =>
-                segment.highlighted ? (
-                  <mark
-                    key={idx}
-                    className="rounded bg-amber-100/90 px-0.5 text-slate-900"
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void handleRetestWeakConcepts()}
+                    disabled={isGeneratingRetest}
+                    data-testid="btn-retest-weak"
+                    className="btn-press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
                   >
-                    {segment.text}
-                  </mark>
-                ) : (
-                  <span key={idx}>{segment.text}</span>
-                ),
+                    {isGeneratingRetest ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Generating targeted round...
+                      </>
+                    ) : (
+                      <>
+                        <RotateCw className="h-4 w-4" />
+                        <span>Retest Weak Concepts ({nonMasteredCount})</span>
+                      </>
+                    )}
+                  </button>
+                  <p className="font-mono text-[11px] text-[#6b7280]">
+                    Fresh stems targeting misconceptions &amp; weak spots
+                  </p>
+                </>
               )}
-            </p>
+
+              {retestError ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-[#fecdd3] bg-[#fff5f5] px-3 py-2 text-xs text-[#b91c1c]"
+                >
+                  {retestError}
+                </p>
+              ) : null}
+            </div>
           </div>
-        )}
-      </section>
-    </div>
+        </section>
+
+        {/* Concept Breakdown — Clean Editorial Cards (NO top color bar, NO pastel pills) */}
+        <section>
+          <div className="mb-3.5 flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#111113]">
+              Concept Breakdown
+            </h2>
+            <span className="font-mono text-[11px] text-[#6b7280]">
+              Ordered by urgency
+            </span>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            {studySet.concepts.map((concept) => (
+              <div
+                key={concept.id}
+                data-testid={`concept-card-${concept.masteryStatus}`}
+                className={cn(
+                  "flex flex-col justify-between rounded-2xl border bg-white p-5",
+                  concept.masteryStatus === "misconception"
+                    ? "border-[#fecdd3]"
+                    : "border-[#e5dfd5]",
+                )}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <MasteryBadge status={concept.masteryStatus} />
+                    <span className="font-mono text-[11px] text-[#6b7280]">
+                      {concept.attemptsCount}{" "}
+                      {concept.attemptsCount === 1 ? "attempt" : "attempts"}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display mt-2.5 text-base font-bold text-[#111113]">
+                    {concept.name}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[#4b5563]">
+                    {concept.summary}
+                  </p>
+                </div>
+
+                <div className="mt-4">
+                  <div className="flex items-center justify-between font-mono text-[11px]">
+                    <span className="text-[#6b7280]">Mastery</span>
+                    <span className="font-semibold tabular-nums text-[#111113]">
+                      {concept.masteryScore}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#efece6]">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-[width] duration-300",
+                        getMasteryBarClass(concept.masteryStatus),
+                      )}
+                      style={{ width: `${concept.masteryScore}%` }}
+                    />
+                  </div>
+
+                  {concept.misconceptionCount > 0 && (
+                    <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#b91c1c]">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#dc2626]" />
+                      {concept.misconceptionCount} high-confidence misconception
+                      {concept.misconceptionCount === 1 ? "" : "s"}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Round History — Clean Hairline Rows (NO pastel status pills) */}
+        <section>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#111113]">
+              Round History
+            </h2>
+            <span className="font-mono text-[11px] text-[#6b7280]">
+              {studySet.rounds.length}{" "}
+              {studySet.rounds.length === 1 ? "session" : "sessions"}
+            </span>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-[#e5dfd5] bg-white">
+            <ul className="divide-y divide-[#f1ece4]">
+              {studySet.rounds.map((round) => {
+                const resolved = round.questions.filter(
+                  (q) => q.resolved,
+                ).length;
+                const solvedCorrect = round.questions.filter((q) =>
+                  q.attempts.some((a) => a.isCorrect),
+                ).length;
+                return (
+                  <li
+                    key={round.id}
+                    className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-sm font-semibold text-[#111113]">
+                          {round.roundType === "diagnostic"
+                            ? `Diagnostic Round ${round.roundNumber}`
+                            : `Weak-Spot Retest #${round.roundNumber}`}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 font-mono text-[11px] font-medium",
+                            round.status === "completed"
+                              ? "text-[#0e9f6e]"
+                              : "text-[#ff5a1f]",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              round.status === "completed"
+                                ? "bg-[#0e9f6e]"
+                                : "bg-[#ff5a1f]",
+                            )}
+                          />
+                          {round.status === "completed"
+                            ? "Completed"
+                            : "In progress"}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#6b7280]">
+                        {resolved}/{round.questions.length} resolved ·{" "}
+                        {solvedCorrect} solved correctly
+                      </p>
+                    </div>
+                    <Link
+                      href={`/study/${studySet.id}?round=${round.id}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#111113] hover:text-[#ff5a1f]"
+                    >
+                      {round.status === "completed"
+                        ? "Review round"
+                        : "Continue"}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        {/* Collapsible Original Notes Drawer — Ruled Paper + Warm Highlighter */}
+        <section
+          id="original-notes"
+          ref={notesRef}
+          className="scroll-mt-20 overflow-hidden rounded-2xl border border-[#e5dfd5] bg-white"
+        >
+          <button
+            type="button"
+            onClick={() => setNotesOpen((prev) => !prev)}
+            aria-expanded={notesOpen}
+            className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[#fcfaf7]"
+          >
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#111113]">
+              <FileText className="h-4 w-4 text-[#6b7280]" />
+              <span>Original Study Notes</span>
+            </span>
+
+            <span className="inline-flex items-center gap-3">
+              {verifiedResolvedQuotes.length > 0 && (
+                <span className="font-mono text-[11px] text-[#0e9f6e]">
+                  {verifiedResolvedQuotes.length} verified excerpt
+                  {verifiedResolvedQuotes.length === 1 ? "" : "s"}
+                </span>
+              )}
+              {notesOpen ? (
+                <ChevronUp className="h-4 w-4 text-[#6b7280]" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-[#6b7280]" />
+              )}
+            </span>
+          </button>
+
+          {notesOpen && (
+            <div className="paper-ruled border-t border-[#eae6df] px-5 py-5">
+              <p className="whitespace-pre-wrap text-sm leading-7 text-[#27272a]">
+                {noteSegments.map((segment, idx) =>
+                  segment.highlighted ? (
+                    <mark
+                      key={idx}
+                      className="rounded-xs bg-[#ffe169]/80 px-0.5 text-[#111113]"
+                    >
+                      {segment.text}
+                    </mark>
+                  ) : (
+                    <span key={idx}>{segment.text}</span>
+                  ),
+                )}
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+    </WorkspaceShell>
   );
 }
