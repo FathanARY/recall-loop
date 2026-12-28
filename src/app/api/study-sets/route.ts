@@ -43,15 +43,16 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const { sessionId, isNew } = await getOrCreateSession();
+    const existingSessionId = await getCurrentSessionId();
     const clientIp = getClientIp(request);
+    const rateKey = `${existingSessionId ?? "anon"}:${clientIp}`;
     const rateCheck = checkRateLimit({
       bucket: "quiz_gen",
-      key: `${sessionId}:${clientIp}`,
+      key: rateKey,
     });
 
     if (!rateCheck.allowed) {
-      const response = NextResponse.json(
+      return NextResponse.json(
         {
           error:
             "Rate limit reached for quiz generation. Please wait before creating another study set.",
@@ -61,8 +62,6 @@ export async function POST(request: Request) {
           headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
         },
       );
-      if (isNew) attachSessionCookie(response, sessionId, request);
-      return response;
     }
 
     const contentType = request.headers.get("content-type") ?? "";
@@ -147,6 +146,11 @@ export async function POST(request: Request) {
         titleHint = parsed.data.title;
       }
     }
+
+    // Create the guest_sessions record only after payload validation succeeds
+    const { sessionId, isNew } = existingSessionId
+      ? { sessionId: existingSessionId, isNew: false }
+      : await getOrCreateSession();
 
     const created = await createStudySetWithDiagnosticRound({
       sessionId,
