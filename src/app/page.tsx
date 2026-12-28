@@ -1,11 +1,35 @@
-import { BrandHeader } from "@/components/BrandHeader";
+import { HeroSection } from "@/components/HeroSection";
 import { IngestionHub } from "@/components/IngestionHub";
+import { LandingHeader } from "@/components/LandingHeader";
 import { SAMPLE_STUDY_MATERIALS } from "@/lib/domain/samples";
 import { getCurrentSessionId } from "@/lib/security/session";
 import { listSessionStudySets } from "@/lib/study/queries";
 import type { StudySetSummaryDto } from "@/types/study";
 
 export const dynamic = "force-dynamic";
+
+const LOOP_STEPS = [
+  {
+    num: "01",
+    title: "Source-Cited Questions",
+    body: "Every diagnostic item is grounded in a verbatim excerpt verified directly against your study notes.",
+  },
+  {
+    num: "02",
+    title: "Confidence Self-Check",
+    body: "Pair every answer with Sure or Unsure to expose dangerous high-confidence misconceptions immediately.",
+  },
+  {
+    num: "03",
+    title: "2-Stage Socratic Tutor",
+    body: "Wrong answers trigger progressive streaming hints that guide your reasoning instead of dumping solutions.",
+  },
+  {
+    num: "04",
+    title: "Targeted Weak-Spot Retest",
+    body: "Deterministic PostgreSQL mastery tracks every concept and generates fresh rounds strictly for weak areas.",
+  },
+] as const;
 
 export default async function HomePage() {
   let recentSets: StudySetSummaryDto[] = [];
@@ -16,7 +40,6 @@ export default async function HomePage() {
       recentSets = await listSessionStudySets(sessionId);
     }
   } catch {
-    // Render home onboarding gracefully even if DB or session secret is not yet connected
     recentSets = [];
   }
 
@@ -32,31 +55,61 @@ export default async function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc]">
-      <BrandHeader />
-      <main className="mx-auto max-w-5xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-            Stop re-reading. Test what you actually understand.
-          </h1>
-          <p className="mt-3 text-base leading-7 text-slate-600">
-            Turn any study notes or PDF into a source-cited diagnostic quiz,
-            catch high-confidence misconceptions, reason through 2-stage Socratic
-            hints, and retest weak concepts until mastered.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
-            <span>1. Verified source citations</span>
-            <span className="text-slate-300">·</span>
-            <span>2. Sure / Unsure confidence check</span>
-            <span className="text-slate-300">·</span>
-            <span>3. Streaming Socratic tutor</span>
-            <span className="text-slate-300">·</span>
-            <span>4. Targeted weak-spot retest</span>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#fcfaf7] text-[#111113]">
+      <LandingHeader hasRecentSets={recentSets.length > 0} />
+      <HeroSection />
 
+      <main className="mx-auto max-w-5xl px-4 pt-12 pb-20 sm:px-6 sm:pt-14">
         <IngestionHub samples={sampleCards} recentSets={recentSets} />
+
+        {/* Clean 4-Step Editorial Loop Breakdown (NO pastel pills, NO top stripes) */}
+        <section
+          id="how-it-works"
+          className="mt-20 scroll-mt-24 border-t border-[#eae6df] pt-14"
+        >
+          <div className="mb-8 max-w-lg">
+            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#ff5a1f] uppercase">
+              How RecallLoop Works
+            </p>
+            <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#111113] sm:text-3xl">
+              Built like a diagnostic feedback loop, not a chat wrapper.
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {LOOP_STEPS.map((step) => (
+              <div
+                key={step.num}
+                className="rounded-2xl border border-[#e5dfd5] bg-white p-5"
+              >
+                <span className="font-mono text-xs font-semibold text-[#ff5a1f]">
+                  {step.num}
+                </span>
+                <h3 className="font-display mt-2.5 text-base font-bold text-[#111113]">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-5 text-[#4b5563]">
+                  {step.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-[#eae6df] bg-[#fcfaf7]">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-[#6b7280] sm:flex-row sm:px-6">
+          <span className="font-mono text-[11px]">
+            RecallLoop · Diagnostic Active-Recall &amp; Socratic Mastery Engine
+          </span>
+          <a
+            href="#start-session"
+            className="font-medium text-[#111113] hover:text-[#ff5a1f]"
+          >
+            Back to top ↑
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
