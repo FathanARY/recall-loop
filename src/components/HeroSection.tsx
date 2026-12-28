@@ -3,7 +3,7 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 export function HeroSection() {
   return (
     <section className="px-2.5 pt-2.5 sm:px-4 sm:pt-4">
-      <div className="relative mx-auto max-w-[1220px] overflow-hidden rounded-[28px] bg-[#ff5a1f] text-white sm:rounded-[32px]">
+      <div className="relative mx-auto max-w-[1220px] overflow-hidden rounded-t-[28px] bg-[#ff5a1f] text-white sm:rounded-t-[32px]">
         <div className="mx-auto grid max-w-[1100px] items-center gap-10 px-5 pt-24 pb-20 sm:px-8 sm:pt-28 sm:pb-24 lg:grid-cols-12 lg:gap-8 lg:pt-30 lg:pb-28">
           {/* Left Copy Column */}
           <div className="lg:col-span-6">
@@ -111,7 +111,7 @@ export function HeroSection() {
         <svg
           viewBox="0 0 1440 72"
           preserveAspectRatio="none"
-          className="block h-10 w-full text-[#fcfaf7] sm:h-14"
+          className="-mb-px block h-10 w-full text-[#fcfaf7] sm:h-14"
           aria-hidden="true"
         >
           <path
