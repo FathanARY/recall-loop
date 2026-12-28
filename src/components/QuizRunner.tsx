@@ -472,7 +472,7 @@ export function QuizRunner({
           aria-label="Answer choices"
         >
           {currentQuestion.options.map((option, idx) => {
-            const numLabel = String(idx + 1);
+            const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
             const isSelected = selectedIndex === idx;
             const wasTriedWrong = wrongIndicesForCurrent.has(idx);
             const isCorrectOption =
@@ -514,7 +514,7 @@ export function QuizRunner({
                           : "border-[#e5dfd5] bg-[#fcfaf7] text-[#57534e]",
                   )}
                 >
-                  {numLabel}
+                  {letter}
                 </span>
                 <span className="flex-1 text-[15px] leading-6">{option}</span>
                 {isCorrectOption ? (
