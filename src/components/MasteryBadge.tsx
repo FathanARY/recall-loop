@@ -1,4 +1,3 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, TrendingUp, XCircle } from "lucide-react";
 import type { MasteryStatus } from "@/lib/domain/mastery";
 import { cn } from "@/lib/utils";
 
@@ -6,40 +5,40 @@ const STATUS_CONFIG: Record<
   MasteryStatus,
   {
     label: string;
-    badgeClass: string;
+    textClass: string;
+    dotClass: string;
     barClass: string;
-    Icon: typeof CheckCircle2;
   }
 > = {
   mastered: {
     label: "Mastered",
-    badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    barClass: "bg-emerald-600",
-    Icon: CheckCircle2,
+    textClass: "text-[#0e9f6e]",
+    dotClass: "bg-[#0e9f6e]",
+    barClass: "bg-[#0e9f6e]",
   },
   developing: {
     label: "Developing",
-    badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    barClass: "bg-amber-500",
-    Icon: TrendingUp,
+    textClass: "text-[#b45309]",
+    dotClass: "bg-[#d97706]",
+    barClass: "bg-[#d97706]",
   },
   weak: {
     label: "Weak",
-    badgeClass: "border-rose-200 bg-rose-50 text-rose-800",
-    barClass: "bg-rose-500",
-    Icon: XCircle,
+    textClass: "text-[#be123c]",
+    dotClass: "bg-[#e11d48]",
+    barClass: "bg-[#e11d48]",
   },
   misconception: {
     label: "Misconception",
-    badgeClass: "border-rose-300 bg-rose-100 text-rose-900 ring-1 ring-rose-200/70",
-    barClass: "bg-rose-700",
-    Icon: AlertTriangle,
+    textClass: "text-[#b91c1c]",
+    dotClass: "bg-[#dc2626]",
+    barClass: "bg-[#dc2626]",
   },
   untested: {
     label: "Untested",
-    badgeClass: "border-slate-200 bg-slate-100 text-slate-700",
-    barClass: "bg-slate-400",
-    Icon: CircleDashed,
+    textClass: "text-[#6b7280]",
+    dotClass: "bg-[#9ca3af]",
+    barClass: "bg-[#d4cdc2]",
   },
 };
 
@@ -54,16 +53,16 @@ export function MasteryBadge({
   status: MasteryStatus;
   className?: string;
 }) {
-  const { label, badgeClass, Icon } = STATUS_CONFIG[status];
+  const { label, textClass, dotClass } = STATUS_CONFIG[status];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
-        badgeClass,
+        "inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase whitespace-nowrap",
+        textClass,
         className,
       )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)} />
       {label}
     </span>
   );
