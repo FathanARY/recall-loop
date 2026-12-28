@@ -2,7 +2,9 @@
 
 **Diagnostic Active-Recall & Socratic Mastery Engine** — turn study notes or PDFs into source-cited diagnostic quizzes, catch high-confidence misconceptions, learn via 2-stage streaming Socratic hints, and close weak spots with targeted retest loops.
 
-> **Status:** Full v1 MVP complete and verified end-to-end (`typecheck`, `lint`, 39/39 Vitest unit tests, `next build`, Playwright E2E against Neon PostgreSQL, and live `api.deploy.com` LLM gateway + SSE hint streaming). Ready for `git push` and Vercel deployment.
+**Live Production Demo:** https://recall-loop-rust.vercel.app
+
+> **Status:** Live on Vercel with Neon PostgreSQL and Deploy OpenAI-compatible LLM gateway (`deepseek-ai/deepseek-v4.1-flash-1214` primary, `zai-org/glm-5.3-flash` fallback). Verified end-to-end across `typecheck`, `lint`, 39/39 Vitest unit tests, Playwright E2E, and live production SSE/DB checks.
 
 ## Why RecallLoop?
 
