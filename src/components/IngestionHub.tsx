@@ -53,10 +53,7 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
   const [activeSampleKey, setActiveSampleKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isSubmitting) {
-      setProgressStep(0);
-      return;
-    }
+    if (!isSubmitting) return;
 
     const t1 = setTimeout(() => setProgressStep(1), 650);
     const t2 = setTimeout(() => setProgressStep(2), 1800);
@@ -73,6 +70,7 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
   async function submitSample(sampleKey: string) {
     if (isSubmitting) return;
     setError(null);
+    setProgressStep(0);
     setActiveSampleKey(sampleKey);
     setIsSubmitting(true);
 
@@ -105,6 +103,7 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
     if (isSubmitting || !pasteValid) return;
 
     setError(null);
+    setProgressStep(0);
     setIsSubmitting(true);
 
     try {
@@ -155,6 +154,7 @@ export function IngestionHub({ samples, recentSets }: IngestionHubProps) {
     if (isSubmitting || !selectedFile) return;
 
     setError(null);
+    setProgressStep(0);
     setIsSubmitting(true);
 
     try {
