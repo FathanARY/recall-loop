@@ -1,0 +1,98 @@
+version: 2.1
+
+jobs:
+  verify:
+    docker:
+      - image: cimg/node:22.19.0-browsers
+        environment:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/recall_loop_test
+          SESSION_SECRET: circleci-test-session-secret-0123456789abcdef0123456789abcdef
+          LLM_MOCK_MODE: "true"
+      - image: cimg/postgres:16.16
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: recall_loop_test
+    resource_class: medium
+    steps:
+      - checkout
+
+      - restore_cache:
+          keys:
+            - npm-cache-v1-{{ checksum "package-lock.json" }}
+            - npm-cache-v1-
+
+      - run:
+          name: Install dependencies
+          command: npm ci
+
+      - save_cache:
+          key: npm-cache-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+
+      - run:
+          name: Wait for PostgreSQL
+          command: |
+            node -e '
+              const { Client } = require("pg");
+              async function wait() {
+                for (let i = 0; i < 30; i++) {
+                  const client = new Client({ connectionString: process.env.DATABASE_URL });
+                  try {
+                    await client.connect();
+                    await client.query("SELECT 1");
+                    await client.end();
+                    console.log("PostgreSQL is ready.");
+                    return;
+                  } catch {
+                    try { await client.end(); } catch {}
+                    await new Promise((r) => setTimeout(r, 1000));
+                  }
+                }
+                console.error("Timed out waiting for PostgreSQL");
+                process.exit(1);
+              }
+              wait();
+            '
+
+      - run:
+          name: Apply Drizzle migrations
+          command: npx drizzle-kit migrate
+
+      - run:
+          name: Typecheck
+          command: npm run typecheck
+
+      - run:
+          name: Lint
+          command: npm run lint
+
+      - run:
+          name: Unit tests (Vitest)
+          command: npm run test
+
+      - run:
+          name: Production build
+          command: npm run build
+
+      - run:
+          name: Install Playwright Chromium
+          command: npx playwright install --with-deps chromium
+
+      - run:
+          name: End-to-end tests (Playwright)
+          command: npx playwright test --reporter=list,html
+
+      - store_artifacts:
+          path: playwright-report
+          destination: playwright-report
+
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+
+workflows:
+  ci:
+    jobs:
+      - verify
