@@ -5,13 +5,66 @@ test.describe("RecallLoop full diagnostic active-recall loop", () => {
     page,
     request,
   }) => {
-    // 1. Land on home page and wait for hydration before clicking sample card
+    // 1. Land on home page and wait for hydration
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(
       page.getByRole("heading", {
         name: /Stop Re-Reading\. Prove What You Know\./i,
       }),
     ).toBeVisible();
+    await expect(page.getByText(/Diagnostic Active-Recall Engine/i)).toHaveCount(0);
+    await expect(page.getByText(/Zero sign-up/i)).toHaveCount(0);
+
+    // 1b. Verify interactive ID / EN header switcher persists across reload
+    await page.getByTestId("locale-id").click();
+    await expect(
+      page.getByRole("heading", {
+        name: /Berhenti Membaca Ulang\. Buktikan Pemahamanmu\./i,
+      }),
+    ).toBeVisible();
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      page.getByRole("heading", {
+        name: /Berhenti Membaca Ulang\. Buktikan Pemahamanmu\./i,
+      }),
+    ).toBeVisible();
+    await page.getByTestId("locale-en").click();
+    await expect(
+      page.getByRole("heading", {
+        name: /Stop Re-Reading\. Prove What You Know\./i,
+      }),
+    ).toBeVisible();
+
+    // 1c. Verify slide-able drag behavior on Sample Notebook Rail
+    const rail = page.getByTestId("sample-rail-viewport");
+    await rail.scrollIntoViewIfNeeded();
+    await expect(rail).toHaveAttribute(
+      "data-active-key",
+      "utbk-biologi-fotosintesis",
+    );
+    const box = await rail.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      const cy = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.6, cy);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.3, cy, { steps: 8 });
+      await page.mouse.up();
+      await expect(rail).toHaveAttribute(
+        "data-active-key",
+        "cs-algorithms-structures",
+      );
+
+      // Slide back to center sample (UTBK Biologi)
+      await page.mouse.move(box.x + box.width * 0.35, cy);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.65, cy, { steps: 8 });
+      await page.mouse.up();
+      await expect(rail).toHaveAttribute(
+        "data-active-key",
+        "utbk-biologi-fotosintesis",
+      );
+    }
 
     await page.getByTestId("sample-card-utbk-biologi-fotosintesis").click();
     await page.waitForURL(/\/study\/[0-9a-f-]{36}$/, { timeout: 30_000 });
