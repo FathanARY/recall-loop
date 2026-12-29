@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Eye, Loader2, Sparkles } from "lucide-react";
+import { useLocale } from "@/components/LocaleProvider";
 import type { HintLogDto } from "@/types/study";
 
 interface SocraticTutorPanelProps {
@@ -30,6 +31,7 @@ export function SocraticTutorPanel({
   onRevealAnswer,
   isRevealing,
 }: SocraticTutorPanelProps) {
+  const { t } = useLocale();
   const [streamingStage, setStreamingStage] = useState<1 | 2 | null>(null);
   const [streamingText, setStreamingText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +150,7 @@ export function SocraticTutorPanel({
 
   return (
     <div
-      className="mt-6 rounded-xl border border-[#e6e1f9] border-l-[3px] border-l-[#6d5df6] bg-[#f9f8ff] p-4 sm:p-5"
+      className="mt-7 rounded-2xl border border-[#e6e1f9] border-l-[3px] border-l-[#6d5df6] bg-[#f9f8ff] p-5 sm:p-6"
       data-testid="socratic-tutor-panel"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -160,31 +162,30 @@ export function SocraticTutorPanel({
                 : "h-4 w-4 shrink-0 text-[#6d5df6]"
             }
           />
-          <p className="text-sm font-semibold text-[#111113]">
+          <p className="text-[15px] font-semibold text-[#111113]">
             {isMisconceptionFeedback
-              ? `High-confidence misconception caught (Option ${wrongLetter})`
-              : `Not quite right yet (Option ${wrongLetter})`}
+              ? t.tutor.misconceptionTitle(wrongLetter)
+              : t.tutor.wrongTitle(wrongLetter)}
           </p>
         </div>
-        <span className="font-mono text-[11px] text-[#6b7280]">
-          Guided Recall
+        <span className="font-mono text-xs text-[#6b7280]">
+          {t.tutor.guidedRecall}
         </span>
       </div>
 
-      <p className="mt-1 text-xs leading-5 text-[#4b5563]">
-        Reason through the concept with a progressive Socratic hint, select
-        another option to retry, or reveal the grounded citation.
+      <p className="mt-1.5 text-sm leading-6 text-[#4b5563]">
+        {t.tutor.subtitle}
       </p>
 
       {(stage1Hint || streamingStage === 1) && (
         <div
-          className="mt-3.5 rounded-xl border border-[#e6e1f9] bg-white p-3.5"
+          className="mt-4 rounded-xl border border-[#e6e1f9] bg-white p-4"
           data-testid="hint-stage-1"
         >
-          <p className="mb-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#6d5df6] uppercase">
-            Socratic Hint · Stage 1
+          <p className="mb-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#6d5df6] uppercase">
+            {t.tutor.stage1Label}
           </p>
-          <p className="text-sm leading-6 text-[#111113]">
+          <p className="text-[15px] leading-7 text-[#111113]">
             {stage1Hint ? stage1Hint.hintText : streamingText}
             {streamingStage === 1 ? (
               <span className="streaming-cursor" aria-hidden="true" />
@@ -195,13 +196,13 @@ export function SocraticTutorPanel({
 
       {(stage2Hint || streamingStage === 2) && (
         <div
-          className="mt-3 rounded-xl border border-[#e6e1f9] bg-white p-3.5"
+          className="mt-3.5 rounded-xl border border-[#e6e1f9] bg-white p-4"
           data-testid="hint-stage-2"
         >
-          <p className="mb-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#6d5df6] uppercase">
-            Deeper Clue · Stage 2
+          <p className="mb-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#6d5df6] uppercase">
+            {t.tutor.stage2Label}
           </p>
-          <p className="text-sm leading-6 text-[#111113]">
+          <p className="text-[15px] leading-7 text-[#111113]">
             {stage2Hint ? stage2Hint.hintText : streamingText}
             {streamingStage === 2 ? (
               <span className="streaming-cursor" aria-hidden="true" />
@@ -211,26 +212,26 @@ export function SocraticTutorPanel({
       )}
 
       {error ? (
-        <p className="mt-3 rounded-lg border border-[#fecdd3] bg-[#fff5f5] px-3 py-2 text-xs text-[#b91c1c]">
+        <p className="mt-3.5 rounded-lg border border-[#fecdd3] bg-[#fff5f5] px-3.5 py-2.5 text-sm text-[#b91c1c]">
           {error}
         </p>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         {!stage1Hint ? (
           <button
             type="button"
             onClick={() => void requestHint(1)}
             disabled={isStreaming || isRevealing}
             data-testid="btn-hint-stage-1"
-            className="btn-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#111113] px-4 text-xs font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
+            className="btn-press inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-5 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
           >
             {streamingStage === 1 ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-4 w-4" />
             )}
-            Get Socratic Hint (Stage 1)
+            {t.tutor.getStage1}
           </button>
         ) : !stage2Hint ? (
           <button
@@ -238,14 +239,14 @@ export function SocraticTutorPanel({
             onClick={() => void requestHint(2)}
             disabled={isStreaming || isRevealing}
             data-testid="btn-hint-stage-2"
-            className="btn-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#111113] px-4 text-xs font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
+            className="btn-press inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-5 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
           >
             {streamingStage === 2 ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-4 w-4" />
             )}
-            Get Deeper Hint (Stage 2)
+            {t.tutor.getStage2}
           </button>
         ) : null}
 
@@ -254,14 +255,14 @@ export function SocraticTutorPanel({
           onClick={onRevealAnswer}
           disabled={isStreaming || isRevealing}
           data-testid="btn-reveal-answer"
-          className="btn-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#d4cdc2] bg-white px-4 text-xs font-semibold text-[#111113] hover:border-[#111113] disabled:cursor-not-allowed disabled:opacity-55"
+          className="btn-press inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#d4cdc2] bg-white px-5 text-sm font-semibold text-[#111113] hover:border-[#111113] disabled:cursor-not-allowed disabled:opacity-55"
         >
           {isRevealing ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-4 w-4" />
           )}
-          Reveal Answer &amp; Citation
+          {t.tutor.revealAnswer}
         </button>
       </div>
     </div>
