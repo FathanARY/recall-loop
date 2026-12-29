@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import {
   Bricolage_Grotesque,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { LocaleProvider } from "@/components/LocaleProvider";
+import { parseUiLocale, UI_LOCALE_COOKIE, type UiLocale } from "@/lib/i18n";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -33,18 +36,26 @@ export const metadata: Metadata = {
     "Turn study notes or PDFs into source-cited diagnostic quizzes, catch high-confidence misconceptions, learn via 2-stage streaming Socratic hints, and master weak spots.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let initialLocale: UiLocale = "en";
+  try {
+    const cookieStore = await cookies();
+    initialLocale = parseUiLocale(cookieStore.get(UI_LOCALE_COOKIE)?.value);
+  } catch {
+    initialLocale = "en";
+  }
+
   return (
     <html
-      lang="en"
+      lang={initialLocale}
       className={`${bricolage.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#fcfaf7] font-sans text-[#111113] antialiased">
-        {children}
+        <LocaleProvider initialLocale={initialLocale}>{children}</LocaleProvider>
       </body>
     </html>
   );
