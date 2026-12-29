@@ -12,6 +12,7 @@ import {
   Loader2,
   RotateCw,
 } from "lucide-react";
+import { useLocale } from "@/components/LocaleProvider";
 import { getMasteryBarClass, MasteryBadge } from "@/components/MasteryBadge";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,7 @@ function buildHighlightedSegments(
 
 export function DashboardView({ studySet }: DashboardViewProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const notesRef = useRef<HTMLElement | null>(null);
   const [isGeneratingRetest, setIsGeneratingRetest] = useState(false);
   const [retestError, setRetestError] = useState<string | null>(null);
@@ -165,9 +167,9 @@ export function DashboardView({ studySet }: DashboardViewProps) {
   const topBarRight = (
     <Link
       href={`/study/${studySet.id}`}
-      className="btn-press inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e5dfd5] bg-white px-3.5 text-xs font-semibold text-[#111113] hover:border-[#111113]"
+      className="btn-press inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e5dfd5] bg-white px-4 text-xs font-semibold text-[#111113] hover:border-[#111113]"
     >
-      <span>Return to Quiz</span>
+      <span>{t.workspace.returnToQuiz}</span>
       <ArrowRight className="h-3.5 w-3.5" />
     </Link>
   );
@@ -180,41 +182,42 @@ export function DashboardView({ studySet }: DashboardViewProps) {
       rightSlot={topBarRight}
       onSelectNotes={handleFocusNotes}
     >
-      <div className="mx-auto max-w-4xl space-y-8 px-4 pt-7 pb-20 sm:px-8 sm:pt-10">
+      <div className="mx-auto max-w-5xl space-y-10 px-4 pt-8 pb-24 sm:px-8 sm:pt-12">
         {/* Page Heading */}
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#6b7280] uppercase">
-            Concept Mastery Report · {studySet.concepts.length} concepts ·{" "}
-            {studySet.rounds.length}{" "}
-            {studySet.rounds.length === 1 ? "round" : "rounds"}
+          <p className="font-mono text-xs font-medium tracking-[0.08em] text-[#6b7280] uppercase">
+            {t.dashboard.reportKicker(
+              studySet.concepts.length,
+              studySet.rounds.length,
+            )}
           </p>
-          <h1 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#111113] sm:text-3xl">
+          <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#111113] sm:text-4xl">
             {studySet.title}
           </h1>
         </div>
 
         {/* Diagnostic Readiness Card (NO pastel pill soup, NO top color bar) */}
-        <section className="rounded-2xl border border-[#e5dfd5] bg-white p-5 sm:p-7">
+        <section className="rounded-2xl border border-[#e5dfd5] bg-white p-6 sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[10px] font-semibold tracking-[0.1em] text-[#6b7280] uppercase">
-                Diagnostic Readiness
+              <p className="font-mono text-xs font-semibold tracking-[0.1em] text-[#6b7280] uppercase">
+                {t.dashboard.readinessLabel}
               </p>
 
-              <div className="mt-2 flex items-baseline gap-3">
+              <div className="mt-2.5 flex items-baseline gap-3.5">
                 <span
-                  className="font-display text-5xl font-extrabold tracking-tight tabular-nums text-[#111113]"
+                  className="font-display text-5xl font-extrabold tracking-tight tabular-nums text-[#111113] sm:text-6xl"
                   data-testid="overall-mastery-score"
                 >
                   {studySet.overallMastery}%
                 </span>
-                <span className="font-mono text-xs text-[#6b7280]">
-                  across {studySet.concepts.length} concepts
+                <span className="font-mono text-sm text-[#6b7280]">
+                  {t.dashboard.acrossConcepts(studySet.concepts.length)}
                 </span>
               </div>
 
               {/* Clean Segmented Status Bar */}
-              <div className="mt-4 flex h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[#efece6]">
+              <div className="mt-5 flex h-2 w-full max-w-lg overflow-hidden rounded-full bg-[#efece6]">
                 {segMastered > 0 ? (
                   <div
                     className="h-full bg-[#0e9f6e]"
@@ -242,53 +245,53 @@ export function DashboardView({ studySet }: DashboardViewProps) {
               </div>
 
               {/* Plain Typographic Breakdown (ZERO pastel rounded pills) */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-xs text-[#4b5563]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-[#4b5563]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0e9f6e]" />
+                  <span className="h-2 w-2 rounded-full bg-[#0e9f6e]" />
                   <strong className="font-semibold text-[#111113]">
                     {studySet.statusCounts.mastered}
                   </strong>{" "}
-                  Mastered
+                  {t.dashboard.statusLabels.mastered}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
+                  <span className="h-2 w-2 rounded-full bg-[#d97706]" />
                   <strong className="font-semibold text-[#111113]">
                     {studySet.statusCounts.developing}
                   </strong>{" "}
-                  Developing
+                  {t.dashboard.statusLabels.developing}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#e11d48]" />
+                  <span className="h-2 w-2 rounded-full bg-[#e11d48]" />
                   <strong className="font-semibold text-[#111113]">
                     {studySet.statusCounts.weak}
                   </strong>{" "}
-                  Weak
+                  {t.dashboard.statusLabels.weak}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[#b91c1c]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
+                  <span className="h-2 w-2 rounded-full bg-[#dc2626]" />
                   <strong className="font-semibold">
                     {studySet.statusCounts.misconception}
                   </strong>{" "}
-                  Misconception
+                  {t.dashboard.statusLabels.misconception}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col items-stretch gap-2 md:items-end">
+            <div className="flex flex-col items-stretch gap-2.5 md:items-end">
               {allMastered ? (
-                <div className="rounded-xl border border-[#bbf7d0] bg-[#f2fbf7] px-4 py-3 text-sm text-[#065f46]">
+                <div className="rounded-xl border border-[#bbf7d0] bg-[#f2fbf7] px-5 py-4 text-sm text-[#065f46]">
                   <div className="flex items-center gap-2 font-semibold">
                     <Award className="h-4 w-4 text-[#0e9f6e]" />
-                    All concepts mastered
+                    {t.dashboard.allMasteredTitle}
                   </div>
-                  <p className="mt-0.5 text-xs text-[#047857]">
-                    Every concept reached &ge;80% mastery with clean recall.
+                  <p className="mt-1 text-xs text-[#047857]">
+                    {t.dashboard.allMasteredBody}
                   </p>
                   <Link
                     href={`/study/${studySet.id}?round=${studySet.rounds[0]?.id ?? ""}`}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#065f46] underline underline-offset-2"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#065f46] underline underline-offset-2"
                   >
-                    Practice Round 1 Again
+                    {t.dashboard.practiceAgain}
                   </Link>
                 </div>
               ) : (
@@ -298,22 +301,22 @@ export function DashboardView({ studySet }: DashboardViewProps) {
                     onClick={() => void handleRetestWeakConcepts()}
                     disabled={isGeneratingRetest}
                     data-testid="btn-retest-weak"
-                    className="btn-press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
+                    className="btn-press inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-7 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-55"
                   >
                     {isGeneratingRetest ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Generating targeted round...
+                        {t.dashboard.generatingRetest}
                       </>
                     ) : (
                       <>
                         <RotateCw className="h-4 w-4" />
-                        <span>Retest Weak Concepts ({nonMasteredCount})</span>
+                        <span>{t.dashboard.retestWeak(nonMasteredCount)}</span>
                       </>
                     )}
                   </button>
-                  <p className="font-mono text-[11px] text-[#6b7280]">
-                    Fresh stems targeting misconceptions &amp; weak spots
+                  <p className="font-mono text-xs text-[#6b7280]">
+                    {t.dashboard.retestSubtitle}
                   </p>
                 </>
               )}
@@ -321,7 +324,7 @@ export function DashboardView({ studySet }: DashboardViewProps) {
               {retestError ? (
                 <p
                   role="alert"
-                  className="rounded-lg border border-[#fecdd3] bg-[#fff5f5] px-3 py-2 text-xs text-[#b91c1c]"
+                  className="rounded-lg border border-[#fecdd3] bg-[#fff5f5] px-3.5 py-2.5 text-sm text-[#b91c1c]"
                 >
                   {retestError}
                 </p>
@@ -332,22 +335,22 @@ export function DashboardView({ studySet }: DashboardViewProps) {
 
         {/* Concept Breakdown — Clean Editorial Cards (NO top color bar, NO pastel pills) */}
         <section>
-          <div className="mb-3.5 flex items-baseline justify-between gap-2">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#111113]">
-              Concept Breakdown
+          <div className="mb-4 flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#111113] sm:text-2xl">
+              {t.dashboard.breakdownHeading}
             </h2>
-            <span className="font-mono text-[11px] text-[#6b7280]">
-              Ordered by urgency
+            <span className="font-mono text-xs text-[#6b7280]">
+              {t.dashboard.orderedByUrgency}
             </span>
           </div>
 
-          <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {studySet.concepts.map((concept) => (
               <div
                 key={concept.id}
                 data-testid={`concept-card-${concept.masteryStatus}`}
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border bg-white p-5",
+                  "flex flex-col justify-between rounded-2xl border bg-white p-6",
                   concept.masteryStatus === "misconception"
                     ? "border-[#fecdd3]"
                     : "border-[#e5dfd5]",
@@ -356,28 +359,29 @@ export function DashboardView({ studySet }: DashboardViewProps) {
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <MasteryBadge status={concept.masteryStatus} />
-                    <span className="font-mono text-[11px] text-[#6b7280]">
-                      {concept.attemptsCount}{" "}
-                      {concept.attemptsCount === 1 ? "attempt" : "attempts"}
+                    <span className="font-mono text-xs text-[#6b7280]">
+                      {t.dashboard.attemptUnit(concept.attemptsCount)}
                     </span>
                   </div>
 
-                  <h3 className="font-display mt-2.5 text-base font-bold text-[#111113]">
+                  <h3 className="font-display mt-3 text-lg font-bold text-[#111113]">
                     {concept.name}
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[#4b5563]">
+                  <p className="mt-1.5 text-sm leading-6 text-[#4b5563]">
                     {concept.summary}
                   </p>
                 </div>
 
-                <div className="mt-4">
-                  <div className="flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[#6b7280]">Mastery</span>
+                <div className="mt-5">
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="text-[#6b7280]">
+                      {t.dashboard.masteryLabel}
+                    </span>
                     <span className="font-semibold tabular-nums text-[#111113]">
                       {concept.masteryScore}%
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#efece6]">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#efece6]">
                     <div
                       className={cn(
                         "h-full rounded-full transition-[width] duration-300",
@@ -388,10 +392,11 @@ export function DashboardView({ studySet }: DashboardViewProps) {
                   </div>
 
                   {concept.misconceptionCount > 0 && (
-                    <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#b91c1c]">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#dc2626]" />
-                      {concept.misconceptionCount} high-confidence misconception
-                      {concept.misconceptionCount === 1 ? "" : "s"}
+                    <p className="mt-3.5 flex items-center gap-1.5 font-mono text-xs font-medium text-[#b91c1c]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#dc2626]" />
+                      {t.dashboard.highConfidenceMisconception(
+                        concept.misconceptionCount,
+                      )}
                     </p>
                   )}
                 </div>
@@ -402,13 +407,12 @@ export function DashboardView({ studySet }: DashboardViewProps) {
 
         {/* Round History — Clean Hairline Rows (NO pastel status pills) */}
         <section>
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#111113]">
-              Round History
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#111113] sm:text-2xl">
+              {t.dashboard.roundHistoryHeading}
             </h2>
-            <span className="font-mono text-[11px] text-[#6b7280]">
-              {studySet.rounds.length}{" "}
-              {studySet.rounds.length === 1 ? "session" : "sessions"}
+            <span className="font-mono text-xs text-[#6b7280]">
+              {t.dashboard.sessionUnit(studySet.rounds.length)}
             </span>
           </div>
 
@@ -424,18 +428,18 @@ export function DashboardView({ studySet }: DashboardViewProps) {
                 return (
                   <li
                     key={round.id}
-                    className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-sm font-semibold text-[#111113]">
+                        <span className="text-[15px] font-semibold text-[#111113]">
                           {round.roundType === "diagnostic"
-                            ? `Diagnostic Round ${round.roundNumber}`
-                            : `Weak-Spot Retest #${round.roundNumber}`}
+                            ? t.quiz.diagnosticRound(round.roundNumber)
+                            : t.quiz.retestRound(round.roundNumber)}
                         </span>
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1.5 font-mono text-[11px] font-medium",
+                            "inline-flex items-center gap-1.5 font-mono text-xs font-medium",
                             round.status === "completed"
                               ? "text-[#0e9f6e]"
                               : "text-[#ff5a1f]",
@@ -443,30 +447,33 @@ export function DashboardView({ studySet }: DashboardViewProps) {
                         >
                           <span
                             className={cn(
-                              "h-1.5 w-1.5 rounded-full",
+                              "h-2 w-2 rounded-full",
                               round.status === "completed"
                                 ? "bg-[#0e9f6e]"
                                 : "bg-[#ff5a1f]",
                             )}
                           />
                           {round.status === "completed"
-                            ? "Completed"
-                            : "In progress"}
+                            ? t.dashboard.completed
+                            : t.dashboard.inProgress}
                         </span>
                       </div>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#6b7280]">
-                        {resolved}/{round.questions.length} resolved ·{" "}
-                        {solvedCorrect} solved correctly
+                      <p className="mt-1 font-mono text-xs text-[#6b7280]">
+                        {t.dashboard.roundStats(
+                          resolved,
+                          round.questions.length,
+                          solvedCorrect,
+                        )}
                       </p>
                     </div>
                     <Link
                       href={`/study/${studySet.id}?round=${round.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#111113] hover:text-[#ff5a1f]"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111113] hover:text-[#ff5a1f]"
                     >
                       {round.status === "completed"
-                        ? "Review round"
-                        : "Continue"}
-                      <ArrowRight className="h-3.5 w-3.5" />
+                        ? t.dashboard.reviewRound
+                        : t.dashboard.continueRound}
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                   </li>
                 );
@@ -485,18 +492,17 @@ export function DashboardView({ studySet }: DashboardViewProps) {
             type="button"
             onClick={() => setNotesOpen((prev) => !prev)}
             aria-expanded={notesOpen}
-            className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[#fcfaf7]"
+            className="flex w-full cursor-pointer items-center justify-between gap-3 px-6 py-4.5 text-left transition-colors hover:bg-[#fcfaf7]"
           >
-            <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#111113]">
+            <span className="inline-flex items-center gap-2.5 text-[15px] font-semibold text-[#111113]">
               <FileText className="h-4 w-4 text-[#6b7280]" />
-              <span>Original Study Notes</span>
+              <span>{t.dashboard.originalNotesHeading}</span>
             </span>
 
             <span className="inline-flex items-center gap-3">
               {verifiedResolvedQuotes.length > 0 && (
-                <span className="font-mono text-[11px] text-[#0e9f6e]">
-                  {verifiedResolvedQuotes.length} verified excerpt
-                  {verifiedResolvedQuotes.length === 1 ? "" : "s"}
+                <span className="font-mono text-xs text-[#0e9f6e]">
+                  {t.dashboard.verifiedExcerpts(verifiedResolvedQuotes.length)}
                 </span>
               )}
               {notesOpen ? (
@@ -508,8 +514,8 @@ export function DashboardView({ studySet }: DashboardViewProps) {
           </button>
 
           {notesOpen && (
-            <div className="paper-ruled border-t border-[#eae6df] px-5 py-5">
-              <p className="whitespace-pre-wrap text-sm leading-7 text-[#27272a]">
+            <div className="paper-ruled border-t border-[#eae6df] px-6 py-6">
+              <p className="whitespace-pre-wrap text-[15px] leading-8 text-[#27272a]">
                 {noteSegments.map((segment, idx) =>
                   segment.highlighted ? (
                     <mark
