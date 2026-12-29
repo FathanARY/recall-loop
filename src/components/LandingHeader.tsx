@@ -28,7 +28,7 @@ export function LandingHeader({ hasRecentSets = false }: LandingHeaderProps) {
       className={cn(
         "fixed inset-x-0 top-0 z-40 px-4 sm:px-6",
         "transition-[padding] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
-        floating ? "pt-3.5" : "pt-6 sm:pt-8",
+        floating ? "pt-3.5" : "pt-4 sm:pt-5",
       )}
     >
       <div
@@ -37,7 +37,7 @@ export function LandingHeader({ hasRecentSets = false }: LandingHeaderProps) {
           "transition-[max-width,background-color,border-color,box-shadow] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
           floating
             ? "max-w-[1040px] border border-[#e5dfd5] bg-white/90 text-[#111113] shadow-[0_10px_34px_rgba(17,17,19,0.09)] backdrop-blur-md"
-            : "max-w-[1220px] border border-transparent bg-transparent text-white",
+            : "max-w-[1260px] border border-transparent bg-transparent text-white",
         )}
       >
         <Link
