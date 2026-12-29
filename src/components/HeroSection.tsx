@@ -7,9 +7,8 @@ export function HeroSection() {
   const { t } = useLocale();
 
   return (
-    <section className="px-3 pt-3 sm:px-5 sm:pt-5">
-      <div className="relative mx-auto max-w-[1360px] overflow-hidden rounded-t-[28px] bg-[#ff5a1f] text-white sm:rounded-t-[36px]">
-        <div className="mx-auto grid max-w-[1220px] items-center gap-12 px-6 pt-28 pb-24 sm:px-10 sm:pt-32 sm:pb-28 lg:grid-cols-12 lg:gap-10 lg:pt-36 lg:pb-32">
+    <section className="relative w-full overflow-hidden bg-[#ff5a1f] text-white">
+      <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 pt-28 pb-24 sm:px-10 sm:pt-32 sm:pb-28 lg:grid-cols-12 lg:gap-10 lg:pt-36 lg:pb-32">
           {/* Left Copy Column — Clean, bold, zero eyebrow/micro-label clutter */}
           <div className="lg:col-span-6">
             <h1 className="font-display text-5xl leading-[1.03] font-extrabold tracking-tight text-white sm:text-6xl lg:text-[66px]">
@@ -116,7 +115,6 @@ export function HeroSection() {
             d="M0,36 C320,76 620,6 960,34 C1180,52 1340,48 1440,32 L1440,72 L0,72 Z"
           />
         </svg>
-      </div>
     </section>
   );
 }
