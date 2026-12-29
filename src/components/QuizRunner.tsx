@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { CitationBox } from "@/components/CitationBox";
+import { useLocale } from "@/components/LocaleProvider";
 import { SocraticTutorPanel } from "@/components/SocraticTutorPanel";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
 import type { Confidence } from "@/lib/domain/mastery";
@@ -35,6 +36,7 @@ export function QuizRunner({
   initialRound,
 }: QuizRunnerProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const [questions, setQuestions] = useState<QuestionDto[]>(
     initialRound.questions,
   );
@@ -342,31 +344,31 @@ export function QuizRunner({
 
   const roundLabel =
     initialRound.roundType === "diagnostic"
-      ? `Diagnostic Round ${initialRound.roundNumber}`
-      : `Weak-Spot Retest #${initialRound.roundNumber}`;
+      ? t.quiz.diagnosticRound(initialRound.roundNumber)
+      : t.quiz.retestRound(initialRound.roundNumber);
 
   const topBarCenter = (
     <span
-      className="font-mono text-xs font-medium tabular-nums text-[#4b5563]"
+      className="font-mono text-sm font-medium tabular-nums text-[#4b5563]"
       data-testid="question-progress-label"
     >
-      Question {currentIndex + 1} of {totalCount}
+      {t.quiz.questionOf(currentIndex + 1, totalCount)}
     </span>
   );
 
   const topBarRight = (
     <>
       <span
-        className="font-mono text-[11px] font-medium text-[#6b7280]"
+        className="font-mono text-xs font-medium text-[#6b7280]"
         data-testid="round-badge"
       >
         {roundLabel}
       </span>
       <Link
         href={`/study/${studySetId}/dashboard`}
-        className="hidden rounded-full border border-[#e5dfd5] bg-white px-3 py-1 text-xs font-semibold text-[#111113] transition-colors hover:border-[#111113] sm:inline-flex"
+        className="hidden rounded-full border border-[#e5dfd5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111113] transition-colors hover:border-[#111113] sm:inline-flex"
       >
-        Mastery
+        {t.workspace.mastery}
       </Link>
     </>
   );
@@ -380,14 +382,12 @@ export function QuizRunner({
         rightSlot={topBarRight}
       >
         <div className="mx-auto max-w-xl px-4 py-16 text-center">
-          <p className="text-sm text-[#4b5563]">
-            No questions found in this round.
-          </p>
+          <p className="text-base text-[#4b5563]">{t.quiz.noQuestions}</p>
           <Link
             href={`/study/${studySetId}/dashboard`}
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#111113] hover:text-[#ff5a1f]"
           >
-            Go to mastery dashboard
+            {t.quiz.goToDashboard}
           </Link>
         </div>
       </WorkspaceShell>
@@ -403,10 +403,10 @@ export function QuizRunner({
       rightSlot={topBarRight}
       progressPercent={progressPercent}
     >
-      <div className="mx-auto max-w-[740px] px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
+      <div className="mx-auto max-w-[840px] px-4 pt-9 pb-24 sm:px-8 sm:pt-14">
         {/* Compact Question Stepper Strip */}
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {questions.map((q, idx) => {
               const active = idx === currentIndex;
               const solvedClean =
@@ -422,7 +422,7 @@ export function QuizRunner({
                   onClick={() => goToQuestion(idx)}
                   aria-label={`Jump to question ${idx + 1}`}
                   className={cn(
-                    "flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-medium",
+                    "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-semibold",
                     active
                       ? "border-[#111113] bg-[#111113] text-white"
                       : solvedClean
@@ -440,7 +440,7 @@ export function QuizRunner({
             })}
           </div>
 
-          <span className="font-mono text-[11px] text-[#6b7280] md:hidden">
+          <span className="font-mono text-xs text-[#6b7280] md:hidden">
             {currentIndex + 1}/{totalCount}
           </span>
         </div>
@@ -448,26 +448,26 @@ export function QuizRunner({
         {/* Distraction-Free Question Header (Plain Mono Kicker — ZERO pastel pill) */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className="font-mono text-[11px] font-semibold tracking-[0.09em] text-[#57534e] uppercase"
+            className="font-mono text-xs font-semibold tracking-[0.09em] text-[#57534e] uppercase"
             data-testid="active-concept-pill"
           >
             {currentQuestion.conceptName}
           </span>
-          <span className="hidden font-mono text-[11px] text-[#9ca3af] sm:inline">
-            1–4 select · Enter submit
+          <span className="hidden font-mono text-xs text-[#9ca3af] sm:inline">
+            {t.quiz.shortcutsHint}
           </span>
         </div>
 
         <h1
-          className="font-display mt-3 text-[22px] leading-[1.3] font-bold tracking-tight text-[#111113] sm:text-[26px]"
+          className="font-display mt-3.5 text-2xl leading-[1.28] font-bold tracking-tight text-[#111113] sm:text-[30px]"
           data-testid="question-prompt"
         >
           {currentQuestion.prompt}
         </h1>
 
-        {/* 4 Clean Numbered Answer Rows (Pelajarin.ai Ergonomics, instant keyboard feedback) */}
+        {/* 4 Clean Answer Rows (Pelajarin.ai Ergonomics, instant keyboard feedback) */}
         <div
-          className="mt-7 space-y-2.5"
+          className="mt-8 space-y-3"
           role="radiogroup"
           aria-label="Answer choices"
         >
@@ -492,7 +492,7 @@ export function QuizRunner({
                 data-testid={`option-${idx}`}
                 onClick={() => setSelectedIndex(idx)}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111113] disabled:cursor-default",
+                  "flex w-full cursor-pointer items-start gap-4 rounded-xl border px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111113] disabled:cursor-default",
                   isCorrectOption
                     ? "border-[#0e9f6e] bg-[#f2fbf7] text-[#064e3b]"
                     : isUserWrongFinal
@@ -504,7 +504,7 @@ export function QuizRunner({
               >
                 <span
                   className={cn(
-                    "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold",
+                    "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold",
                     isCorrectOption
                       ? "border-[#0e9f6e] bg-[#0e9f6e] text-white"
                       : isUserWrongFinal
@@ -516,12 +516,12 @@ export function QuizRunner({
                 >
                   {letter}
                 </span>
-                <span className="flex-1 text-[15px] leading-6">{option}</span>
+                <span className="flex-1 text-base leading-7">{option}</span>
                 {isCorrectOption ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0e9f6e]" />
+                  <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#0e9f6e]" />
                 ) : isUserWrongFinal ? (
-                  <span className="mt-1 shrink-0 font-mono text-[11px] font-medium text-[#b91c1c]">
-                    Tried
+                  <span className="mt-1.5 shrink-0 font-mono text-xs font-medium text-[#b91c1c]">
+                    {t.quiz.tried}
                   </span>
                 ) : null}
               </button>
@@ -531,13 +531,13 @@ export function QuizRunner({
 
         {/* Minimalist Confidence Self-Check + Ink Pill Submit */}
         {!currentQuestion.resolved && (
-          <div className="mt-7 flex flex-col gap-4 border-t border-[#eae6df] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[11px] font-medium tracking-wider text-[#6b7280] uppercase">
-                Confidence:
+          <div className="mt-8 flex flex-col gap-4 border-t border-[#eae6df] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3.5">
+              <span className="font-mono text-xs font-medium tracking-wider text-[#6b7280] uppercase">
+                {t.quiz.confidenceLabel}
               </span>
               <div
-                className="inline-flex rounded-full border border-[#e5dfd5] bg-[#f3eee5] p-0.5"
+                className="inline-flex rounded-full border border-[#e5dfd5] bg-[#f3eee5] p-1"
                 role="group"
                 aria-label="Confidence self-check"
               >
@@ -546,26 +546,26 @@ export function QuizRunner({
                   data-testid="confidence-sure"
                   onClick={() => setConfidence("sure")}
                   className={cn(
-                    "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold",
+                    "cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold",
                     confidence === "sure"
                       ? "bg-white text-[#111113] ring-1 ring-[#111113]"
                       : "text-[#57534e] hover:text-[#111113]",
                   )}
                 >
-                  Sure
+                  {t.quiz.sure}
                 </button>
                 <button
                   type="button"
                   data-testid="confidence-unsure"
                   onClick={() => setConfidence("unsure")}
                   className={cn(
-                    "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold",
+                    "cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold",
                     confidence === "unsure"
                       ? "bg-white text-[#111113] ring-1 ring-[#111113]"
                       : "text-[#57534e] hover:text-[#111113]",
                   )}
                 >
-                  Unsure
+                  {t.quiz.unsure}
                 </button>
               </div>
             </div>
@@ -577,12 +577,12 @@ export function QuizRunner({
                 selectedIndex === null || confidence === null || isSubmitting
               }
               data-testid="btn-submit-answer"
-              className="btn-press inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-press inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111113] px-7 text-sm font-semibold text-white hover:bg-[#232327] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : null}
-              <span>Submit Answer</span>
+              <span>{t.quiz.submitAnswer}</span>
               <span className="font-mono text-xs text-white/70">↵</span>
             </button>
           </div>
@@ -591,7 +591,7 @@ export function QuizRunner({
         {error ? (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-[#fecdd3] bg-[#fff5f5] px-4 py-3 text-sm text-[#b91c1c]"
+            className="mt-5 rounded-xl border border-[#fecdd3] bg-[#fff5f5] px-4 py-3 text-sm text-[#b91c1c]"
           >
             {error}
           </p>
@@ -613,12 +613,12 @@ export function QuizRunner({
         {/* Resolved feedback + grounded source citation */}
         {currentQuestion.resolved && (
           <div
-            className="mt-7 space-y-4 border-t border-[#eae6df] pt-6"
+            className="mt-8 space-y-5 border-t border-[#eae6df] pt-6"
             data-testid="resolved-feedback"
           >
             <div
               className={cn(
-                "flex items-start gap-3 rounded-xl border p-4",
+                "flex items-start gap-3.5 rounded-xl border p-5",
                 latestAttempt?.isCorrect
                   ? "border-[#bbf7d0] bg-[#f2fbf7]"
                   : "border-[#fde68a] bg-[#fffbeb]",
@@ -632,7 +632,7 @@ export function QuizRunner({
               <div>
                 <p
                   className={cn(
-                    "text-sm font-semibold",
+                    "text-base font-semibold",
                     latestAttempt?.isCorrect
                       ? "text-[#065f46]"
                       : "text-[#92400e]",
@@ -640,11 +640,13 @@ export function QuizRunner({
                 >
                   {latestAttempt?.isCorrect
                     ? currentQuestion.hintsUsedCount > 0
-                      ? `Correct after ${currentQuestion.hintsUsedCount} hint${currentQuestion.hintsUsedCount === 1 ? "" : "s"}`
-                      : "Correct!"
-                    : `Answer revealed: Option ${OPTION_LETTERS[currentQuestion.correctIndex]}`}
+                      ? t.quiz.correctAfterHints(currentQuestion.hintsUsedCount)
+                      : t.quiz.correct
+                    : t.quiz.answerRevealed(
+                        OPTION_LETTERS[currentQuestion.correctIndex] ?? "A",
+                      )}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-[#27272a]">
+                <p className="mt-1.5 text-[15px] leading-7 text-[#27272a]">
                   {currentQuestion.explanation}
                 </p>
               </div>
@@ -660,12 +662,12 @@ export function QuizRunner({
                 type="button"
                 onClick={handleAdvance}
                 data-testid="btn-next-question"
-                className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-6 text-sm font-semibold text-white hover:bg-[#232327]"
+                className="btn-press inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#111113] px-7 text-sm font-semibold text-white hover:bg-[#232327]"
               >
                 <span>
                   {allResolved || roundCompleted
-                    ? "View Mastery Dashboard"
-                    : "Next Question"}
+                    ? t.quiz.viewDashboard
+                    : t.quiz.nextQuestion}
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
